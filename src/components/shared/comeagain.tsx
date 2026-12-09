@@ -3,12 +3,6 @@
 import { cn } from '@/lib/utils';
 import { AnimationPlaybackControls, motion, useAnimate } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { Bricolage_Grotesque } from 'next/font/google';
-
-const space = Bricolage_Grotesque({
-  subsets: ['latin'],
-});
-
 export default function EndSlider() {
   const animation = useRef<AnimationPlaybackControls | null>(null);
   const [scope, animate] = useAnimate();
@@ -53,8 +47,7 @@ export default function EndSlider() {
             <div
               key={index}
               className={cn(
-                'from-foreground/60 via-foreground to-foreground/60 dark:from-muted-foreground/55 dark:via-foreground dark:to-muted-foreground/55 flex items-center gap-4 bg-gradient-to-r bg-clip-text text-center font-semibold text-transparent whitespace-nowrap',
-                space.className,
+                'from-foreground/60 via-foreground to-foreground/60 dark:from-muted-foreground/55 dark:via-foreground dark:to-muted-foreground/55 grotesk flex items-center gap-4 bg-gradient-to-r bg-clip-text text-center font-semibold text-transparent whitespace-nowrap',
               )}
             >
               <span className="text-4xl text-black/20 mr-2 serif italic">{item.step}.</span>

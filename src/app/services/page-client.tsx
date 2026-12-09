@@ -3,91 +3,80 @@
 import React from "react"
 import { motion, type Variants } from "framer-motion"
 import Link from "next/link"
-import { MonitorSmartphone, Workflow, Leaf, ShoppingCart, PenTool, Rocket, ArrowRight } from "lucide-react"
-
-export const metadata = {
-  title: "Nos Services | Agence Digitale Sorci Digit",
-  description: "Découvrez nos services digitaux : création de sites web, applications mobiles, branding, e-commerce, AgriTech et stratégie digitale en Afrique de l'Ouest.",
-  openGraph: {
-    title: "Nos Services | Sorci Digit",
-    description: "Création de sites web, applications mobiles, branding et stratégie digitale pour entrepreneurs ambitieux en Afrique de l'Ouest.",
-    type: "website",
-    url: "https://www.sorcidigit.com/services",
-  },
-};
+import { MonitorSmartphone, Smartphone, Code2, PenTool, ShieldCheck, Brain, ArrowRight } from "lucide-react"
 
 const services = [
   {
-    title: "Création d'applications web & mobiles",
-    desc: "Développement d'applications sur mesure pour répondre à vos besoins spécifiques.",
-    details: [
-      "Applications web modernes et responsives",
-      "Applications mobiles iOS et Android",
-      "Interfaces utilisateur intuitives",
-      "Intégration avec vos systèmes existants",
-      "Maintenance et support technique"
-    ],
-    icon: <MonitorSmartphone className="w-8 h-8 text-black" />
-  },
-  {
-    title: "Digitalisation & automatisation métiers",
-    desc: "Optimisez vos processus grâce à la technologie et l'automatisation intelligente.",
-    details: [
-      "Audit de vos processus actuels",
-      "Conception de solutions automatisées",
-      "Intégration de systèmes ERP/CRM",
-      "Formation de vos équipes",
-      "Suivi et optimisation continue"
-    ],
-    icon: <Workflow className="w-8 h-8 text-black" />
-  },
-  {
-    title: "Création de sites vitrines & e-commerce",
-    desc: "Sites web professionnels qui convertissent vos visiteurs en clients.",
-    details: [
-      "Sites vitrines modernes et élégants",
-      "Boutiques en ligne complètes",
-      "Optimisation SEO et performance",
-      "Intégration de moyens de paiement",
-      "Analytics et suivi des conversions"
-    ],
-    icon: <ShoppingCart className="w-8 h-8 text-black" />
-  },
-  {
-    title: "Solutions AgriTech intelligentes",
-    desc: "Technologies innovantes pour moderniser l'agriculture et améliorer la productivité.",
-    details: [
-      "Applications de gestion des cultures",
-      "Systèmes de monitoring IoT",
-      "Solutions de stockage intelligent",
-      "Plateformes de vente directe",
-      "Analytics et prévisions météo"
-    ],
-    icon: <Leaf className="w-8 h-8 text-black" />
-  },
-  {
-    title: "Design graphique & identité",
-    desc: "Créez une identité visuelle forte qui vous démarque de la concurrence.",
+    title: "Branding & identité de marque",
+    desc: "Une marque cohérente, mémorable et prête à grandir.",
     details: [
       "Logo et charte graphique",
-      "Supports de communication",
-      "Design d'interfaces utilisateur (UI/UX)",
-      "Branding et positionnement",
-      "Guidelines et documentation"
+      "Brand book et guidelines",
+      "Positionnement et ton de marque",
+      "Supports print & digital",
+      "Déclinaisons sur tous vos canaux"
     ],
     icon: <PenTool className="w-8 h-8 text-black" />
   },
   {
-    title: "Stratégie & Conseil digital",
-    desc: "Stratégie digitale sur mesure pour transformer votre entreprise.",
+    title: "Sites web & e-commerce",
+    desc: "Des sites rapides, élégants et pensés pour convertir.",
     details: [
-      "Audit digital complet",
-      "Roadmap de transformation",
-      "Formation et accompagnement",
-      "Veille technologique",
-      "Suivi des objectifs"
+      "Sites vitrines modernes",
+      "Boutiques en ligne complètes",
+      "Optimisation SEO et performance",
+      "Paiements et analytics",
+      "Maintenance et évolution"
     ],
-    icon: <Rocket className="w-8 h-8 text-black" />
+    icon: <MonitorSmartphone className="w-8 h-8 text-black" />
+  },
+  {
+    title: "Applications mobiles",
+    desc: "Des applications iOS et Android fluides et fiables.",
+    details: [
+      "Applications natives et cross-platform",
+      "Expériences fluides et accessibles",
+      "Notifications et mode hors-ligne",
+      "Publication App Store / Play Store",
+      "Suivi et mises à jour"
+    ],
+    icon: <Smartphone className="w-8 h-8 text-black" />
+  },
+  {
+    title: "Logiciels & automatisation",
+    desc: "Des outils métiers sur mesure qui font gagner du temps.",
+    details: [
+      "Logiciels et outils sur mesure",
+      "Automatisation des processus",
+      "Intégrations ERP / CRM / API",
+      "Tableaux de bord et reporting",
+      "Formation de vos équipes"
+    ],
+    icon: <Code2 className="w-8 h-8 text-black" />
+  },
+  {
+    title: "Cybersécurité",
+    desc: "Protégez vos données, vos clients et votre réputation.",
+    details: [
+      "Audit et sécurisation des applications",
+      "Gestion des accès et des secrets",
+      "Sauvegardes et continuité d'activité",
+      "Bonnes pratiques et conformité",
+      "Sensibilisation des équipes"
+    ],
+    icon: <ShieldCheck className="w-8 h-8 text-black" />
+  },
+  {
+    title: "Intelligence artificielle",
+    desc: "Automatisez, analysez et anticipez grâce à l'IA.",
+    details: [
+      "Assistants et chatbots",
+      "Automatisation intelligente",
+      "Analyse de données et prévisions",
+      "Intégration de modèles IA",
+      "Cadre et bonnes pratiques"
+    ],
+    icon: <Brain className="w-8 h-8 text-black" />
   }
 ]
 

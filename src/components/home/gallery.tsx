@@ -1,6 +1,5 @@
 'use client';
 
-import { Geist } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { Spotlight } from '../ui/spotlight';
 import { useRef } from 'react';
@@ -8,12 +7,6 @@ import { motion, useInView } from 'framer-motion';
 import WrapButtonDemo from '../ui/wrap-button';
 import { Globe } from 'lucide-react';
 import CardCaroursalDemo from './cardcarouseldemo';
-
-const space = Geist({
-  subsets: ['latin'],
-  variable: '--font-carlito',
-  weight: '400',
-});
 
 
 

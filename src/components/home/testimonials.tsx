@@ -1,14 +1,7 @@
 'use client';
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Geist } from 'next/font/google';
 import { cn } from '@/lib/utils';
-
-const space = Geist({
-  subsets: ['latin'],
-  variable: '--font-carlito',
-  weight: '400',
-});
 
 const FALLBACK_TESTIMONIALS = [
   {

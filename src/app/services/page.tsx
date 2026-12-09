@@ -2,13 +2,13 @@ import { Metadata } from "next"
 import ServicesPageClient from "./page-client"
 
 export const metadata: Metadata = {
-  title: "Nos Services | Agence Digitale Sorci Digit",
+  title: "Nos Services | Branding, Web, Apps, Cyber & IA",
   description:
-    "Découvrez nos services digitaux : création de sites web, applications mobiles, branding, e-commerce, AgriTech et stratégie digitale en Afrique de l'Ouest pour entrepreneurs ambitieux.",
+    "Branding, sites web, applications, logiciels, cybersécurité et IA. Tout ce dont votre marque a besoin, bien fait, par Sorci Digit en Afrique de l'Ouest.",
   openGraph: {
     title: "Nos Services | Sorci Digit",
     description:
-      "Création de sites web, applications mobiles, branding et stratégie digitale pour entrepreneurs ambitieux en Afrique de l'Ouest.",
+      "Branding, sites web, applications, logiciels, cybersécurité et IA. Tout ce dont votre marque a besoin, bien fait.",
     type: "website",
     url: "https://www.sorcidigit.com/services",
     images: [
@@ -19,6 +19,13 @@ export const metadata: Metadata = {
         alt: "Sorci Digit - Nos Services",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nos Services | Sorci Digit",
+    description:
+      "Branding, sites web, applications, logiciels, cybersécurité et IA. Tout ce dont votre marque a besoin, bien fait.",
+    images: ["/1.png"],
   },
   alternates: {
     canonical: "https://www.sorcidigit.com/services",

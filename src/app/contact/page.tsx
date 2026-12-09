@@ -20,6 +20,13 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact | Sorci Digit",
+    description:
+      "Parlez-nous de votre projet digital. Nous vous répondons sous 24 heures ouvrées.",
+    images: ["/1.png"],
+  },
   alternates: {
     canonical: "https://www.sorcidigit.com/contact",
   },

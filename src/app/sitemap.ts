@@ -1,8 +1,11 @@
 import { MetadataRoute } from "next"
-import { blogPosts } from "@/data/blog-posts"
+import { getPublicBlogPosts } from "@/lib/cms-server"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.sorcidigit.com"
+  const blogPosts = await getPublicBlogPosts()
 
   const staticPages: MetadataRoute.Sitemap = [
     {

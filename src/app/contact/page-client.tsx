@@ -25,17 +25,17 @@ const contactMethods = [
     value: "+227 77042181",
     desc: "Réponse rapide pour les urgences",
     icon: <MessageSquare className="w-6 h-6 text-black" />,
-    href: "https://wa.me/+22777042181"
+    href: "https://wa.me/22777042181"
   }
 ]
 
 const services = [
-  "Branding & Design",
-  "Création de site vitrine",
-  "Site E-commerce",
-  "Application Web / Mobile",
-  "Audit & SEO",
-  "Marketing & Réseaux sociaux",
+  "Branding & identité",
+  "Sites web & e-commerce",
+  "Applications mobiles",
+  "Logiciels & automatisation",
+  "Cybersécurité",
+  "Intelligence artificielle",
   "Autre projet"
 ]
 
@@ -103,7 +103,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4 overflow-hidden">
+    <div className="relative min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4 overflow-hidden">
 
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-[40vw] h-[40vw] min-w-[500px] min-h-[500px] bg-gray-200/40 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none z-0"></div>
@@ -208,7 +208,7 @@ export default function ContactPage() {
                 </motion.div>
               )}
 
-              <form className="space-y-6 grotesk" onSubmit={handleSubmit}>
+              <form className="space-y-6 grotesk" method="post" action="/api/contact" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2" htmlFor="firstName">

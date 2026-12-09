@@ -4,7 +4,7 @@ import AboutPageClient from "./page-client"
 export const metadata: Metadata = {
   title: "À Propos | Qui sommes-nous - Sorci Digit",
   description:
-    "Sorci Digit est une agence digitale basée en Afrique de l'Ouest. Nous aidons les entreprises et startups à valoriser leurs produits grâce au web, mobile et branding.",
+    "Agence digitale basée en Afrique de l'Ouest, Sorci Digit aide les entreprises et startups à valoriser leurs produits grâce au web, mobile et branding.",
   openGraph: {
     title: "À Propos | Sorci Digit",
     description:
@@ -19,6 +19,13 @@ export const metadata: Metadata = {
         alt: "Sorci Digit - À Propos",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "À Propos | Sorci Digit",
+    description:
+      "Notre histoire, notre mission et notre approche ROIste pour le développement web, mobile et branding en Afrique de l'Ouest.",
+    images: ["/1.png"],
   },
   alternates: {
     canonical: "https://www.sorcidigit.com/a-propos",

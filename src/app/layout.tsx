@@ -1,27 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/navbar";
-import EndSlider from "@/components/shared/comeagain";
-import Footer from "@/components/shared/footer";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import SiteChrome from "@/components/site-chrome";
 
 const siteUrl = "https://www.sorcidigit.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.sorcidigit.com"),
-  title: 'Sorci Digit | Agence Digitale en Afrique (Web, Mobile & Branding)',
-  description: "L'agence digitale de référence en Afrique de l'Ouest. Création de sites web haute performance, applications mobiles (iOS/Android) sur mesure et stratégies de branding fortes pour startups et entreprises.",
-  keywords: 'agence digitale afrique, developpement mobile, création site web, branding, marketing digital, abidjan, dakar, niamey, développeur application, agence web',
+  title: 'Sorci Digit | Agence Digitale : Branding, Web, Apps, Cyber & IA',
+  description: "Branding, sites web, applications, logiciels, cybersécurité et IA : tout ce dont votre marque a besoin, bien fait, par Sorci Digit.",
+  keywords: 'agence digitale afrique, branding, création site web, application mobile, logiciel sur mesure, cybersécurité, intelligence artificielle, niamey, niger, agence web',
   authors: [{ name: 'Sorci Digit' }],
   creator: "Sorci Digit",
   publisher: "Sorci Digit",
@@ -32,7 +19,7 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "Sorci Digit",
     title: "Sorci Digit | Votre Agence Digitale sur mesure",
-    description: "Nous transformons vos idées complexes en expériences digitales fluides et rentables.",
+    description: "Branding, sites web, applications, logiciels, cybersécurité et IA. Tout ce dont votre marque a besoin, bien fait.",
     images: [
       {
         url: "/og-image.png",
@@ -45,12 +32,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Sorci Digit | Votre Agence Digitale sur mesure",
-    description: "Nous transformons vos idées complexes en expériences digitales fluides et rentables.",
+    description: "Branding, sites web, applications, logiciels, cybersécurité et IA. Tout ce dont votre marque a besoin, bien fait.",
     images: ["/og-image.png"],
     creator: "@sorcidigit",
-  },
-  alternates: {
-    canonical: siteUrl,
   },
   icons: {
     icon: [
@@ -72,8 +56,6 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <head>
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
-        <link rel="canonical" href={siteUrl} />
         {/* Structured data: Organization + WebSite */}
         <script
           type="application/ld+json"
@@ -93,7 +75,15 @@ export default function RootLayout({
                     height: 736,
                   },
                   image: `${siteUrl}/1.png`,
-                  description: "L'agence digitale de référence en Afrique de l'Ouest. Création de sites web haute performance, applications mobiles (iOS/Android) sur mesure et stratégies de branding fortes pour startups et entreprises.",
+                  description: "Branding, sites web, applications, logiciels, cybersécurité et IA : tout ce dont votre marque a besoin, bien fait.",
+                  knowsAbout: [
+                    "Branding",
+                    "Sites web",
+                    "Applications mobiles",
+                    "Logiciels sur mesure",
+                    "Cybersécurité",
+                    "Intelligence artificielle",
+                  ],
                   foundingLocation: "Maradi, Niger",
                   address: {
                     "@type": "PostalAddress",
@@ -161,13 +151,8 @@ export default function RootLayout({
         />
       </head>
 
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Navbar />
-        {children}
-          <EndSlider />
-      <Footer />{' '}
+      <body className="antialiased">
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

@@ -37,6 +37,26 @@ export type GalleryItem = {
   created_at?: string
 }
 
+export type BlogPost = {
+  id?: string
+  slug: string
+  title: string
+  description?: string
+  excerpt?: string
+  date?: string
+  updated_date?: string
+  author?: string
+  author_role?: string
+  category?: string
+  tags?: string[]
+  cover_image?: string
+  cover_alt?: string
+  read_time?: string
+  keywords?: string[]
+  content: string
+  created_at?: string
+}
+
 export type Activity = {
   id?: string
   title: string
@@ -81,6 +101,7 @@ export const getProjects = () => safeFetch<Project>('/api/admin/projects')
 export const getTestimonials = () => safeFetch<Testimonial>('/api/admin/testimonials')
 export const getGalleryItems = () => safeFetch<GalleryItem>('/api/admin/gallery-items')
 export const getActivities = () => safeFetch<Activity>('/api/admin/activities')
+export const getBlogPosts = () => safeFetch<BlogPost>('/api/admin/blog-posts')
 
 export async function createProject(project: Omit<Project, 'id' | 'created_at'>): Promise<boolean> {
   return apiMutate('/api/admin/projects', 'POST', project)
@@ -120,4 +141,14 @@ export async function updateActivity(id: string, a: Partial<Activity>): Promise<
 }
 export async function deleteActivity(id: string): Promise<boolean> {
   return apiMutate(`/api/admin/activities/${id}`, 'DELETE')
+}
+
+export async function createBlogPost(p: Omit<BlogPost, 'id' | 'created_at'>): Promise<boolean> {
+  return apiMutate('/api/admin/blog-posts', 'POST', p)
+}
+export async function updateBlogPost(id: string, p: Partial<BlogPost>): Promise<boolean> {
+  return apiMutate(`/api/admin/blog-posts/${id}`, 'PUT', p)
+}
+export async function deleteBlogPost(id: string): Promise<boolean> {
+  return apiMutate(`/api/admin/blog-posts/${id}`, 'DELETE')
 }

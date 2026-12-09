@@ -48,3 +48,23 @@ create table if not exists public.activities (
   published_at date,
   created_at timestamptz not null default now()
 );
+
+create table if not exists public.blog_posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  description text default '',
+  excerpt text default '',
+  date date not null default now()::date,
+  updated_date date,
+  author text default 'Sorci Digit',
+  author_role text default 'Agence Digitale',
+  category text default '',
+  tags jsonb not null default '[]'::jsonb,
+  cover_image text default '/1.png',
+  cover_alt text default '',
+  read_time text default '5 min',
+  keywords jsonb not null default '[]'::jsonb,
+  content text not null default '',
+  created_at timestamptz not null default now()
+);

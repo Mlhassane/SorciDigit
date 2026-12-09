@@ -20,6 +20,13 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Commencez votre projet | Sorci Digit",
+    description:
+      "Dites-nous en plus sur votre projet et nous vous proposerons une solution digitale sur mesure.",
+    images: ["/1.png"],
+  },
   alternates: {
     canonical: "https://www.sorcidigit.com/get-started",
   },

@@ -7,7 +7,7 @@ export const revalidate = 300
 export const metadata: Metadata = {
   title: "Portfolio | Réalisations Web & Mobile Sorci Digit",
   description:
-    "Découvrez nos réalisations : applications mobiles 5 étoiles et plateformes web hautes performances conçues par Sorci Digit en Afrique de l'Ouest.",
+    "Découvrez nos réalisations : applications mobiles et plateformes web hautes performances conçues par Sorci Digit en Afrique de l'Ouest.",
   openGraph: {
     title: "Portfolio | Sorci Digit",
     description:
@@ -22,6 +22,13 @@ export const metadata: Metadata = {
         alt: "Sorci Digit - Portfolio",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portfolio | Sorci Digit",
+    description:
+      "Nos réalisations web et mobile : DocuFlow, EcoTrack, StartKit, SmartGrenier, Agrona, HealthConnect, PayFlow.",
+    images: ["/1.png"],
   },
   alternates: {
     canonical: "https://www.sorcidigit.com/portfolio",

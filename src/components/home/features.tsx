@@ -4,20 +4,13 @@
 import { motion } from 'framer-motion';
 import { 
   Palette as PaletteIcon, 
-  Share2 as ShareIcon, 
   Code2 as CodeIcon, 
-  LineChart as ChartIcon,
+  ShieldCheck,
+  Brain,
   CheckCircle2,
   ArrowRight
 } from 'lucide-react';
-import { Geist } from 'next/font/google';
 import { cn } from '@/lib/utils';
-
-const space = Geist({
-  subsets: ['latin'],
-  variable: '--font-carlito',
-  weight: '700',
-});
 
 const ServicesSection = () => {
   return (
@@ -37,7 +30,7 @@ const ServicesSection = () => {
              Services
            </h2>
            <p className="text-gray-400 text-lg md:text-2xl max-w-2xl leading-relaxed mx-auto md:mx-0 grotesk">
-             Solutions digitales <span className="text-black font-bold">hautes performances</span> pour entrepreneurs ambitieux.
+             Tout ce dont votre marque a besoin, <span className="text-black font-bold">bien fait</span>.
            </p>
         </div>
 
@@ -57,7 +50,7 @@ const ServicesSection = () => {
               </div>
               <h3 className="text-3xl md:text-4xl font-bold text-black mb-4">Branding</h3>
               <p className="text-gray-500 leading-relaxed text-base md:text-lg">
-                Identité visuelle haute définition qui marque les esprits dès le premier regard.
+                Identité visuelle, positionnement et brand book qui marquent durablement les esprits.
               </p>
             </div>
             
@@ -79,10 +72,10 @@ const ServicesSection = () => {
             className="md:col-span-3 lg:col-span-8 bg-black rounded-[2.5rem] md:rounded-[3.5rem] p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8 group transition-all duration-500 cursor-pointer overflow-hidden relative"
           >
             <div className="relative z-10 text-center md:text-left">
-              <div className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase mb-4">TECH & CODE</div>
-              <h3 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Web & Mobile</h3>
+              <div className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase mb-4">PRODUITS DIGITAUX</div>
+              <h3 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Sites, apps & logiciels</h3>
               <p className="text-gray-400 text-base md:text-lg max-w-sm">
-                Sites vitrines, E-commerce et Applications web sur mesure.
+                Sites web, applications mobiles et logiciels sur mesure, pensés pour durer.
               </p>
             </div>
             <div className="relative z-10">
@@ -103,12 +96,12 @@ const ServicesSection = () => {
             className="md:col-span-3 lg:col-span-4 bg-[#f9f9f9] rounded-[2.5rem] md:rounded-[3.5rem] p-8 md:p-10 border border-gray-100 group transition-all duration-500 hover:bg-white hover:shadow-[0_20px_60px_rgba(0,0,0,0.05)] cursor-pointer"
           >
             <div className="flex justify-between items-start mb-10">
-              <ShareIcon className="w-8 h-8 text-black opacity-20 group-hover:opacity-100 transition-opacity" />
+              <ShieldCheck className="w-8 h-8 text-black opacity-20 group-hover:opacity-100 transition-opacity" />
               <ArrowRight className="w-6 h-6 text-gray-300 group-hover:text-black group-hover:translate-x-1 transition-all" />
             </div>
-            <h3 className="text-2xl md:text-3xl font-bold text-black mb-3">Communication</h3>
+            <h3 className="text-2xl md:text-3xl font-bold text-black mb-3">Cybersécurité</h3>
             <p className="text-gray-500 text-sm md:text-base leading-relaxed">
-              Engagez votre communauté et transformez vos abonnés en clients.
+              Audits, sécurisation et bonnes pratiques pour protéger vos données et votre réputation.
             </p>
           </motion.div>
 
@@ -121,12 +114,12 @@ const ServicesSection = () => {
             className="md:col-span-3 lg:col-span-4 bg-[#f9f9f9] rounded-[2.5rem] md:rounded-[3.5rem] p-8 md:p-10 border border-gray-100 group transition-all duration-500 hover:bg-white hover:shadow-[0_20px_60px_rgba(0,0,0,0.05)] cursor-pointer"
           >
             <div className="flex justify-between items-start mb-10">
-              <ChartIcon className="w-8 h-8 text-black opacity-20 group-hover:opacity-100 transition-opacity" />
+              <Brain className="w-8 h-8 text-black opacity-20 group-hover:opacity-100 transition-opacity" />
               <div className="w-2 h-2 bg-black rounded-full animate-ping"></div>
             </div>
-            <h3 className="text-2xl md:text-3xl font-bold text-black mb-3">Audits & SEO</h3>
+            <h3 className="text-2xl md:text-3xl font-bold text-black mb-3">Intelligence artificielle</h3>
             <p className="text-gray-500 text-sm md:text-base leading-relaxed">
-              Optimisez vos performances avec nos analyses stratégiques expertes.
+              Automatisez vos tâches, exploitez vos données et anticipez avec l'IA.
             </p>
           </motion.div>
 

@@ -1,11 +1,13 @@
 import { Metadata } from "next"
 import Link from "next/link"
-import { blogPosts } from "@/data/blog-posts"
+import { getPublicBlogPosts } from "@/lib/cms-server"
+
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: "Blog | Stratégies Digitales pour le Niger - Sorci Digit",
   description:
-    "Conseils marketing digital, SEO et développement web pour les entreprises au Niger. Guides pratiques pour développer votre présence en ligne en Afrique de l'Ouest.",
+    "Conseils marketing digital, SEO et développement web pour les entreprises au Niger. Guides pratiques pour votre présence en ligne en Afrique de l'Ouest.",
   openGraph: {
     title: "Blog | Sorci Digit",
     description:
@@ -21,12 +23,20 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog | Sorci Digit",
+    description:
+      "Conseils marketing digital et SEO pour les entreprises au Niger et en Afrique de l'Ouest.",
+    images: ["/1.png"],
+  },
   alternates: {
     canonical: "https://www.sorcidigit.com/blog",
   },
 }
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const blogPosts = await getPublicBlogPosts()
   return (
     <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4 overflow-hidden">
       <div className="absolute top-0 right-0 w-[40vw] h-[40vw] min-w-[500px] min-h-[500px] bg-gray-200/40 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none z-0" />

@@ -1,8 +1,8 @@
 import 'server-only'
 import { getDb } from './db'
-import type { Project, Testimonial, GalleryItem, Activity } from './services'
+import type { Project, Testimonial, GalleryItem, Activity, BlogPost } from './services'
 
-export type { Project, Testimonial, GalleryItem, Activity }
+export type { Project, Testimonial, GalleryItem, Activity, BlogPost }
 
 // ─── Column whitelists (never trust client payloads blindly) ────────────────
 
@@ -14,6 +14,11 @@ const PROJECT_COLS = [
 const TESTIMONIAL_COLS = ['text', 'name', 'username', 'avatar_url'] as const
 const GALLERY_COLS = ['title', 'image_url', 'alt', 'link'] as const
 const ACTIVITY_COLS = ['title', 'excerpt', 'image_url', 'link', 'published_at'] as const
+const BLOG_COLS = [
+  'slug', 'title', 'description', 'excerpt', 'date', 'updated_date',
+  'author', 'author_role', 'category', 'tags', 'cover_image', 'cover_alt',
+  'read_time', 'keywords', 'content',
+] as const
 
 type TableDef = { cols: readonly string[]; jsonCols?: readonly string[] }
 const TABLES: Record<string, TableDef> = {
@@ -21,6 +26,7 @@ const TABLES: Record<string, TableDef> = {
   testimonials: { cols: TESTIMONIAL_COLS },
   gallery_items: { cols: GALLERY_COLS },
   activities: { cols: ACTIVITY_COLS },
+  blog_posts: { cols: BLOG_COLS, jsonCols: ['tags', 'keywords'] },
 }
 
 export const ADMIN_TABLES = Object.keys(TABLES)
@@ -85,6 +91,117 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
   } catch (error) {
     console.error('getGalleryItems:', error)
     return []
+  }
+}
+
+export type PublicBlogPost = {
+  slug: string
+  title: string
+  description: string
+  excerpt: string
+  date: string
+  updatedDate?: string
+  author: string
+  authorRole: string
+  category: string
+  readTime: string
+  tags: string[]
+  keywords: string[]
+  coverImage: string
+  coverAlt: string
+  content: string
+}
+
+function dateStr(v: unknown): string {
+  if (!v) return ''
+  if (v instanceof Date) return v.toISOString().slice(0, 10)
+  return String(v).slice(0, 10)
+}
+
+function normalizeDbPost(p: BlogPost): PublicBlogPost {
+  return {
+    slug: p.slug,
+    title: p.title,
+    description: p.description || p.excerpt || '',
+    excerpt: p.excerpt || p.description || '',
+    date: dateStr(p.date),
+    updatedDate: p.updated_date ? dateStr(p.updated_date) : undefined,
+    author: p.author || 'Sorci Digit',
+    authorRole: p.author_role || 'Agence Digitale',
+    category: p.category || '',
+    readTime: p.read_time || '5 min',
+    tags: Array.isArray(p.tags) ? p.tags : [],
+    keywords: Array.isArray(p.keywords) ? p.keywords : [],
+    coverImage: p.cover_image || '/1.png',
+    coverAlt: p.cover_alt || p.title,
+    content: p.content,
+  }
+}
+
+function normalizeStaticPost(p: {
+  slug: string; title: string; description: string; excerpt: string; date: string;
+  updatedDate?: string; author: string; authorRole: string; category: string;
+  readTime: string; tags: string[]; keywords: string[]; coverImage: string; coverAlt: string;
+  content: string[];
+}): PublicBlogPost {
+  return {
+    slug: p.slug,
+    title: p.title,
+    description: p.description,
+    excerpt: p.excerpt,
+    date: p.date,
+    updatedDate: p.updatedDate,
+    author: p.author,
+    authorRole: p.authorRole,
+    category: p.category,
+    readTime: p.readTime,
+    tags: p.tags,
+    keywords: p.keywords,
+    coverImage: p.coverImage,
+    coverAlt: p.coverAlt,
+    content: p.content.join('\n\n'),
+  }
+}
+
+/** Liste publique : DB si configurée et non vide, sinon le contenu statique. */
+export async function getPublicBlogPosts(): Promise<PublicBlogPost[]> {
+  const db = (await getBlogPosts()).map(normalizeDbPost)
+  if (db.length > 0) return db
+  const { blogPosts } = await import('@/data/blog-posts')
+  return blogPosts.map(normalizeStaticPost)
+}
+
+/** Article public par slug : DB d'abord, repli sur le statique. */
+export async function getPublicBlogPost(slug: string): Promise<PublicBlogPost | null> {
+  const db = await getBlogPostBySlug(slug)
+  if (db) return normalizeDbPost(db)
+  const { blogPosts } = await import('@/data/blog-posts')
+  const found = blogPosts.find((p) => p.slug === slug)
+  return found ? normalizeStaticPost(found) : null
+}
+
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  const sql = getDb()
+  if (!sql) return []
+  try {
+    const rows = (await sql`SELECT * FROM blog_posts ORDER BY date DESC`) as unknown as Record<string, unknown>[]
+    return rows.map((r) => fromRow('blog_posts', r)) as unknown as BlogPost[]
+  } catch (error) {
+    console.error('getBlogPosts:', error)
+    return []
+  }
+}
+
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  const sql = getDb()
+  if (!sql) return null
+  try {
+    const rows = (await sql`SELECT * FROM blog_posts WHERE slug = ${slug}`) as unknown as Record<string, unknown>[]
+    const row = rows[0]
+    return row ? (fromRow('blog_posts', row) as unknown as BlogPost) : null
+  } catch (error) {
+    console.error('getBlogPostBySlug:', error)
+    return null
   }
 }
 

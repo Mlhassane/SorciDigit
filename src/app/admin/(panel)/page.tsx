@@ -7,13 +7,14 @@ import {
   Plus, Pencil, Trash2, LogOut, Globe, Smartphone,
   X, Check, AlertTriangle, Loader2, LayoutDashboard,
   Package, Upload, Download, Image as ImageIcon,
-  Sparkles, FileDown, Eye, Store, MessageSquareQuote, Images, Megaphone,
+  Sparkles, FileDown, Eye, Store, MessageSquareQuote, Images, Megaphone, Newspaper,
 } from "lucide-react"
 import { getProjects, createProject, updateProject, deleteProject, type Project } from "@/lib/services"
 import { uploadToStorage } from "@/lib/storage"
 import TestimonialsPanel from "@/components/admin/TestimonialsPanel"
 import GalleryPanel from "@/components/admin/GalleryPanel"
 import ActivitiesPanel from "@/components/admin/ActivitiesPanel"
+import BlogPanel from "@/components/admin/BlogPanel"
 
 const STORAGE_BUCKET = "projects"
 
@@ -696,7 +697,7 @@ export default function AdminDashboard() {
   const [editingProject, setEditingProject] = useState<Partial<Project> | null | undefined>(undefined)
   const [deletingProject, setDeletingProject] = useState<Project | null>(null)
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null)
-  const [tab, setTab] = useState<"projets" | "temoignages" | "galerie" | "activites">("projets")
+  const [tab, setTab] = useState<"projets" | "temoignages" | "galerie" | "activites" | "blog">("projets")
 
   async function handleLogout() {
     await fetch("/api/admin/logout", { method: "POST" })
@@ -754,6 +755,7 @@ export default function AdminDashboard() {
             { id: "temoignages", label: "Témoignages", icon: MessageSquareQuote },
             { id: "galerie", label: "Galerie", icon: Images },
             { id: "activites", label: "Activités", icon: Megaphone },
+            { id: "blog", label: "Blog", icon: Newspaper },
           ] as const).map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setTab(id)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm grotesk transition-colors ${tab === id ? "bg-black text-white" : "text-gray-500 hover:text-black hover:bg-gray-50"}`}>
@@ -794,6 +796,7 @@ export default function AdminDashboard() {
             { id: "temoignages", label: "Témoignages", icon: MessageSquareQuote },
             { id: "galerie", label: "Galerie", icon: Images },
             { id: "activites", label: "Activités", icon: Megaphone },
+            { id: "blog", label: "Blog", icon: Newspaper },
           ] as const).map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setTab(id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold grotesk whitespace-nowrap transition-all ${tab === id ? "bg-black text-white" : "bg-white text-gray-500 border border-gray-100"}`}>
@@ -824,6 +827,7 @@ export default function AdminDashboard() {
               {tab === "temoignages" && <>Mes <span className="not-italic font-bold">Témoignages.</span></>}
               {tab === "galerie" && <>Ma <span className="not-italic font-bold">Galerie.</span></>}
               {tab === "activites" && <>Mes <span className="not-italic font-bold">Activités.</span></>}
+              {tab === "blog" && <>Mon <span className="not-italic font-bold">Blog.</span></>}
             </h1>
           </div>
         </div>
@@ -911,6 +915,7 @@ export default function AdminDashboard() {
         {tab === "temoignages" && <TestimonialsPanel onToast={showToast} />}
         {tab === "galerie" && <GalleryPanel onToast={showToast} />}
         {tab === "activites" && <ActivitiesPanel onToast={showToast} />}
+        {tab === "blog" && <BlogPanel onToast={showToast} />}
       </main>
 
       {/* Modals */}

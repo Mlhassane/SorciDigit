@@ -1,9 +1,16 @@
+import type { Metadata } from 'next';
 import Features from '@/components/home/features';
 import Hero from '@/components/home/hero';
 import Gallery from '@/components/home/gallery';
 import Testimonials from '@/components/home/testimonials';
 import Activities from '@/components/home/activities';
 import { getActivities, getGalleryItems, getTestimonials } from '@/lib/cms-server';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
 
 export const revalidate = 300;
 

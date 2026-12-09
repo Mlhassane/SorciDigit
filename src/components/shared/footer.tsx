@@ -23,12 +23,13 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-gray-500 mb-4 grotesk">
-              Nous créons des expériences digitales puissantes et mémorables.
+              Tout ce dont votre marque a besoin, bien fait.
             </p>
             <div className="flex space-x-3">
               <Link
                 href="https://twitter.com/sorci_digit"
                 target="_blank"
+                aria-label="Sorci Digit sur Twitter"
                 rel="noopener noreferrer"
                 className="bg-background hover:bg-muted rounded-full p-2 transition-colors"
               >
@@ -37,6 +38,7 @@ export default function Footer() {
               <Link
                 href="https://instagram.com/sorci_digit"
                 target="_blank"
+                aria-label="Sorci Digit sur Instagram"
                 rel="noopener noreferrer"
                 className="bg-background hover:bg-muted rounded-full p-2 transition-colors"
               >
@@ -45,6 +47,7 @@ export default function Footer() {
               <Link
                 href="https://www.linkedin.com/company/sorci-digit/?lipi=urn%3Ali%3Apage%3Ad_flagship3_search_srp_all%3BDrPDXa9lQDet8fARhqsEAw%3D%3D"
                 target="_blank"
+                aria-label="Sorci Digit sur LinkedIn"
                 rel="noopener noreferrer"
                 className="bg-background hover:bg-muted rounded-full p-2 transition-colors"
               >
@@ -54,6 +57,7 @@ export default function Footer() {
               <Link
                 href="https://wa.me/22777042181"
                 target="_blank"
+                aria-label="Discuter avec Sorci Digit sur WhatsApp"
                 rel="noopener noreferrer"
                 className="relative group"
               >

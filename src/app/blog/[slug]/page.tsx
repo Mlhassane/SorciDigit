@@ -1,21 +1,27 @@
 import { Metadata } from "next"
 import Link from "next/link"
-import { blogPosts } from "@/data/blog-posts"
 import { notFound } from "next/navigation"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/cms-server"
+
+export const revalidate = 300
+export const dynamicParams = true
 
 interface PageProps {
   params: Promise<{ slug: string }>
 }
 
 export async function generateStaticParams() {
-  return blogPosts.map((post) => ({
+  const posts = await getPublicBlogPosts()
+  return posts.map((post) => ({
     slug: post.slug,
   }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const post = blogPosts.find((p) => p.slug === slug)
+  const post = await getPublicBlogPost(slug)
   if (!post) return {}
 
   return {
@@ -53,54 +59,80 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-function renderContent(content: string[]) {
-  return content.map((paragraph, i) => {
-    if (paragraph.startsWith("## ")) {
-      return (
-        <h2 key={i} className="text-2xl md:text-3xl font-bold text-black mt-12 mb-4 tracking-tight">
-          {paragraph.replace("## ", "")}
-        </h2>
-      )
-    }
-    if (paragraph.startsWith("**") && paragraph.endsWith("**")) {
-      return (
-        <p key={i} className="text-gray-600 text-lg leading-relaxed mb-6 grotesk font-bold text-black">
-          {paragraph.replace(/\*\*/g, "")}
-        </p>
-      )
-    }
-    // Handle inline **bold** in paragraphs
-    const parts = paragraph.split(/(\*\*[^*]+\*\*)/g)
-    if (parts.length > 1) {
-      return (
-        <p key={i} className="text-gray-600 text-lg leading-relaxed mb-6 grotesk">
-          {parts.map((part, j) =>
-            part.startsWith("**") && part.endsWith("**") ? (
-              <strong key={j} className="text-black">{part.replace(/\*\*/g, "")}</strong>
-            ) : (
-              <span key={j}>{part}</span>
-            )
-          )}
-        </p>
-      )
-    }
-    return (
-      <p key={i} className="text-gray-600 text-lg leading-relaxed mb-6 grotesk">
-        {paragraph}
-      </p>
-    )
-  })
+const markdownComponents = {
+  h2: ({ node, ...props }: any) => (
+    <h2 {...props} className="text-2xl md:text-3xl font-bold text-black mt-12 mb-4 tracking-tight" />
+  ),
+  h3: ({ node, ...props }: any) => (
+    <h3 {...props} className="text-xl md:text-2xl font-bold text-black mt-10 mb-3 tracking-tight" />
+  ),
+  p: ({ node, ...props }: any) => (
+    <p {...props} className="text-gray-600 text-lg leading-relaxed mb-6 grotesk" />
+  ),
+  strong: ({ node, ...props }: any) => <strong {...props} className="text-black" />,
+  ul: ({ node, ...props }: any) => (
+    <ul {...props} className="list-disc pl-6 mb-6 text-gray-600 text-lg leading-relaxed grotesk space-y-2" />
+  ),
+  ol: ({ node, ...props }: any) => (
+    <ol {...props} className="list-decimal pl-6 mb-6 text-gray-600 text-lg leading-relaxed grotesk space-y-2" />
+  ),
+  li: ({ node, ...props }: any) => <li {...props} className="pl-1" />,
+  a: ({ node, ...props }: any) => (
+    <a {...props} target="_blank" rel="noopener noreferrer" className="text-black font-bold underline underline-offset-4 decoration-black/20 hover:decoration-black transition-all" />
+  ),
+  code: ({ node, ...props }: any) => (
+    <code {...props} className="bg-gray-100 text-black rounded px-1.5 py-0.5 text-[0.9em] font-mono" />
+  ),
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
-  const post = blogPosts.find((p) => p.slug === slug)
+  const post = await getPublicBlogPost(slug)
   if (!post) notFound()
 
-  const otherPosts = blogPosts.filter((p) => p.slug !== slug).slice(0, 3)
+  const allPosts = await getPublicBlogPosts()
+  const otherPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3)
+
+  const siteUrl = "https://www.sorcidigit.com"
+  const articleUrl = `${siteUrl}/blog/${post.slug}`
+  const coverUrl = new URL(post.coverImage || "/1.png", siteUrl).toString()
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    image: [coverUrl],
+    datePublished: post.date,
+    dateModified: post.updatedDate || post.date,
+    inLanguage: "fr",
+    author: {
+      "@type": "Person",
+      name: post.author,
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${siteUrl}#organization`,
+      name: "Sorci Digit",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/1.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    url: articleUrl,
+    keywords: post.keywords.join(", "),
+  }
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <div className="max-w-3xl mx-auto relative z-10">
         {/* Breadcrumb */}
         <nav className="mb-8 grotesk text-sm text-gray-400">
@@ -144,7 +176,9 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {/* Content */}
         <article className="mb-16">
-          {renderContent(post.content)}
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+            {post.content}
+          </ReactMarkdown>
         </article>
 
         {/* Tags */}
