@@ -1,28 +1,40 @@
-import { Metadata } from "next"
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
-import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/cms-server"
+import { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
-export const revalidate = 300
-export const dynamicParams = true
+import { getPublicBlogPost, getPublicBlogPosts } from "@/lib/cms-server";
+import {
+  BackLink,
+  FadeIn,
+  Kicker,
+  PageShell,
+  PillLink,
+  Section,
+} from "@/components/shared/minimal";
+
+export const revalidate = 300;
+export const dynamicParams = true;
 
 interface PageProps {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const posts = await getPublicBlogPosts()
+  const posts = await getPublicBlogPosts();
   return posts.map((post) => ({
     slug: post.slug,
-  }))
+  }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params
-  const post = await getPublicBlogPost(slug)
-  if (!post) return {}
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPublicBlogPost(slug);
+  if (!post) return {};
 
   return {
     title: `${post.title} | Sorci Digit`,
@@ -56,46 +68,90 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: `https://www.sorcidigit.com/blog/${post.slug}`,
     },
-  }
+  };
 }
 
 const markdownComponents = {
   h2: ({ node, ...props }: any) => (
-    <h2 {...props} className="text-2xl md:text-3xl font-bold text-black mt-12 mb-4 tracking-tight" />
+    <h2
+      {...props}
+      className="mt-11 mb-3 text-[19px] font-normal tracking-[-0.025em] text-[color:var(--sd-fg)]"
+    />
   ),
   h3: ({ node, ...props }: any) => (
-    <h3 {...props} className="text-xl md:text-2xl font-bold text-black mt-10 mb-3 tracking-tight" />
+    <h3
+      {...props}
+      className="mt-9 mb-2.5 text-[15.5px] font-normal tracking-[-0.02em] text-[color:var(--sd-fg)]"
+    />
   ),
   p: ({ node, ...props }: any) => (
-    <p {...props} className="text-gray-600 text-lg leading-relaxed mb-6 grotesk" />
+    <p
+      {...props}
+      className="mb-5 text-[13.5px] leading-[1.78] text-[color:var(--sd-muted)]"
+    />
   ),
-  strong: ({ node, ...props }: any) => <strong {...props} className="text-black" />,
+  strong: ({ node, ...props }: any) => (
+    <strong {...props} className="font-medium text-[color:var(--sd-fg)]" />
+  ),
   ul: ({ node, ...props }: any) => (
-    <ul {...props} className="list-disc pl-6 mb-6 text-gray-600 text-lg leading-relaxed grotesk space-y-2" />
+    <ul
+      {...props}
+      className="mb-5 list-disc space-y-1.5 pl-5 text-[13.5px] leading-[1.75] text-[color:var(--sd-muted)]"
+    />
   ),
   ol: ({ node, ...props }: any) => (
-    <ol {...props} className="list-decimal pl-6 mb-6 text-gray-600 text-lg leading-relaxed grotesk space-y-2" />
+    <ol
+      {...props}
+      className="mb-5 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-[1.75] text-[color:var(--sd-muted)]"
+    />
   ),
-  li: ({ node, ...props }: any) => <li {...props} className="pl-1" />,
+  li: ({ node, ...props }: any) => <li {...props} className="pl-0.5" />,
+  blockquote: ({ node, ...props }: any) => (
+    <blockquote
+      {...props}
+      className="mb-5 border-l border-[color:var(--sd-line)] pl-5 text-[13.5px] italic leading-[1.75] text-[color:var(--sd-fg)]"
+    />
+  ),
   a: ({ node, ...props }: any) => (
-    <a {...props} target="_blank" rel="noopener noreferrer" className="text-black font-bold underline underline-offset-4 decoration-black/20 hover:decoration-black transition-all" />
+    <a
+      {...props}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-[color:var(--sd-fg)] underline decoration-black/20 underline-offset-4 transition-colors hover:decoration-black/60"
+    />
   ),
   code: ({ node, ...props }: any) => (
-    <code {...props} className="bg-gray-100 text-black rounded px-1.5 py-0.5 text-[0.9em] font-mono" />
+    <code
+      {...props}
+      className="rounded bg-[color:var(--sd-surface)] px-1.5 py-0.5 font-mono text-[0.9em] text-[color:var(--sd-fg)]"
+    />
   ),
-}
+  hr: ({ node, ...props }: any) => (
+    <hr
+      {...props}
+      className="my-10 border-0 border-t border-[color:var(--sd-line)]"
+    />
+  ),
+};
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("fr-FR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
 export default async function BlogPostPage({ params }: PageProps) {
-  const { slug } = await params
-  const post = await getPublicBlogPost(slug)
-  if (!post) notFound()
+  const { slug } = await params;
+  const post = await getPublicBlogPost(slug);
+  if (!post) notFound();
 
-  const allPosts = await getPublicBlogPosts()
-  const otherPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3)
+  const allPosts = await getPublicBlogPosts();
+  const otherPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
 
-  const siteUrl = "https://www.sorcidigit.com"
-  const articleUrl = `${siteUrl}/blog/${post.slug}`
-  const coverUrl = new URL(post.coverImage || "/1.png", siteUrl).toString()
+  const siteUrl = "https://www.sorcidigit.com";
+  const articleUrl = `${siteUrl}/blog/${post.slug}`;
+  const coverUrl = new URL(post.coverImage || "/1.png", siteUrl).toString();
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -125,117 +181,119 @@ export default async function BlogPostPage({ params }: PageProps) {
     },
     url: articleUrl,
     keywords: post.keywords.join(", "),
-  }
+  };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4">
+    <PageShell width="720px">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <div className="max-w-3xl mx-auto relative z-10">
-        {/* Breadcrumb */}
-        <nav className="mb-8 grotesk text-sm text-gray-400">
-          <Link href="/" className="hover:text-black transition-colors">Accueil</Link>
-          <span className="mx-2">›</span>
-          <Link href="/blog" className="hover:text-black transition-colors">Blog</Link>
-          <span className="mx-2">›</span>
-          <span className="text-black">{post.category}</span>
-        </nav>
 
-        {/* Header */}
-        <header className="mb-12">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="px-3 py-1 bg-black text-white text-[10px] font-bold uppercase tracking-widest rounded-full grotesk">
-              {post.category}
+      <FadeIn>
+        <BackLink href="/blog">le journal</BackLink>
+      </FadeIn>
+
+      <header className="mb-12 mt-6">
+        <FadeIn delay={0.05}>
+          <div className="flex flex-wrap items-center gap-3">
+            <Kicker>{post.category}</Kicker>
+            <span className="text-[10px] tracking-tight text-[color:var(--sd-faint)]">
+              {post.readTime}
             </span>
-            <span className="text-xs text-gray-400 grotesk">{post.readTime} de lecture</span>
           </div>
+        </FadeIn>
 
-          <h1 className="text-3xl md:text-5xl font-bold text-black tracking-tight leading-tight mb-6">
+        <FadeIn delay={0.1}>
+          <h1 className="mt-4 text-[28px] font-normal leading-[1.18] tracking-[-0.035em] text-[color:var(--sd-fg)] sm:text-[36px]">
             {post.title}
           </h1>
+        </FadeIn>
 
-          <div className="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100">
-            <div className="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center font-bold grotesk">
+        <FadeIn delay={0.16}>
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-b border-[color:var(--sd-line)] pb-6">
+            <span className="flex size-8 items-center justify-center rounded-full border border-[color:var(--sd-line)] bg-[color:var(--sd-surface)] text-[11px] tracking-tight text-[color:var(--sd-fg)]">
               {post.author.charAt(0)}
-            </div>
-            <div>
-              <div className="font-bold text-black grotesk">{post.author}</div>
-              <div className="text-sm text-gray-400 grotesk">{post.authorRole}</div>
-            </div>
-            <span className="ml-auto text-sm text-gray-400 grotesk">
-              {new Date(post.date).toLocaleDateString("fr-FR", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+            </span>
+            <span className="text-[11.5px] tracking-tight text-[color:var(--sd-muted)]">
+              {post.author}
+              <span className="text-[color:var(--sd-faint)]">
+                {" "}
+                · {post.authorRole}
+              </span>
+            </span>
+            <span className="ml-auto text-[10.5px] tracking-tight text-[color:var(--sd-faint)]">
+              {formatDate(post.date)}
             </span>
           </div>
-        </header>
+        </FadeIn>
+      </header>
 
-        {/* Content */}
-        <article className="mb-16">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+      <FadeIn delay={0.1}>
+        <article>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={markdownComponents}
+          >
             {post.content}
           </ReactMarkdown>
         </article>
+      </FadeIn>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 mb-16">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-4 py-2 bg-white border border-gray-100 rounded-full text-xs font-bold text-gray-500 grotesk"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        {/* Author CTA */}
-        <div className="bg-black text-white rounded-[3rem] p-8 md:p-12 mb-16 relative overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-gray-800 rounded-full blur-[100px] opacity-50" />
-          <div className="relative z-10">
-            <h3 className="text-2xl md:text-3xl font-medium mb-4 serif italic">
-              Vous avez un projet digital ?
-            </h3>
-            <p className="text-gray-400 grotesk mb-6 max-w-lg">
-              Nous aidons les entreprises au Niger à développer leur présence en ligne. Parlons de votre projet.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-full text-base font-bold grotesk hover:bg-gray-100 transition-all"
-            >
-              Nous contacter →
-            </Link>
+      {post.tags.length > 0 && (
+        <FadeIn>
+          <div className="mt-12 flex flex-wrap gap-1.5 border-t border-[color:var(--sd-line)] pt-6">
+            {post.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-[color:var(--sd-line)] px-2.5 py-1 text-[10.5px] tracking-tight text-[color:var(--sd-faint)]"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
-        </div>
+        </FadeIn>
+      )}
 
-        {/* Other posts */}
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-black mb-8 tracking-tight">
-            Articles similaires
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <Section label="en parlant de projet" className="mt-16">
+        <FadeIn>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="max-w-[30ch] text-[19px] leading-[1.25] tracking-[-0.03em] text-[color:var(--sd-fg)]">
+              vous avez un projet digital&nbsp;?
+            </h2>
+            <PillLink href="/get-started" surface>
+              nous contacter
+            </PillLink>
+          </div>
+        </FadeIn>
+      </Section>
+
+      {otherPosts.length > 0 && (
+        <Section label="à lire aussi" className="mt-16">
+          <div>
             {otherPosts.map((other) => (
               <Link
                 key={other.slug}
                 href={`/blog/${other.slug}`}
-                className="group bg-white rounded-[2rem] p-6 border border-gray-100 hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300"
+                className="group flex items-start justify-between gap-6 border-b border-[color:var(--sd-line)] py-4"
               >
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest grotesk block mb-3">
-                  {other.category}
+                <span className="min-w-0">
+                  <span className="block text-[10px] uppercase tracking-[0.16em] text-[color:var(--sd-faint)]">
+                    {other.category}
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-[1.4] tracking-[-0.01em] text-[color:var(--sd-fg)] group-hover:text-black">
+                    {other.title}
+                  </span>
                 </span>
-                <h3 className="text-lg font-bold text-black leading-tight mb-3 group-hover:text-blue-600 transition-colors">
-                  {other.title}
-                </h3>
-                <span className="text-xs text-gray-400 grotesk">{other.readTime}</span>
+                <ArrowUpRight
+                  size={13}
+                  className="mt-1 shrink-0 text-[color:var(--sd-faint)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
               </Link>
             ))}
           </div>
-        </div>
-      </div>
-    </div>
-  )
+        </Section>
+      )}
+    </PageShell>
+  );
 }

@@ -1,40 +1,46 @@
-import type { Metadata } from "next"
-import Link from "next/link"
+import type { Metadata } from "next";
+
+import {
+  FadeIn,
+  Kicker,
+  PageShell,
+  PillLink,
+} from "@/components/shared/minimal";
 
 export const metadata: Metadata = {
   title: "Page introuvable | Sorci Digit",
   description: "La page que vous cherchez n'existe pas ou a été déplacée.",
   robots: { index: false, follow: false },
-}
+};
 
 export default function NotFound() {
   return (
-    <div className="min-h-[80vh] bg-[#fafafa] text-black flex items-center justify-center px-4 pt-32 pb-24 font-sans">
-      <div className="max-w-xl mx-auto text-center">
-        <p className="text-[10px] md:text-xs font-bold tracking-[0.3em] text-gray-400 uppercase mb-6 grotesk">
-          Erreur 404
-        </p>
-        <h1 className="text-5xl md:text-7xl font-medium mb-6 tracking-tight serif italic leading-[1.05]">
-          Page <span className="not-italic font-bold">introuvable.</span>
+    <PageShell width="560px" className="flex min-h-[60vh] flex-col justify-center">
+      <FadeIn>
+        <Kicker>erreur 404</Kicker>
+      </FadeIn>
+
+      <FadeIn delay={0.06}>
+        <h1 className="mt-4 text-[32px] font-normal leading-[1.12] tracking-[-0.04em] text-[color:var(--sd-fg)] sm:text-[42px]">
+          page introuvable.
         </h1>
-        <p className="text-gray-500 text-lg md:text-xl grotesk leading-relaxed mb-10">
-          La page que vous cherchez n&apos;existe pas, a été déplacée ou son adresse a changé.
+      </FadeIn>
+
+      <FadeIn delay={0.12}>
+        <p className="mt-5 max-w-[42ch] text-[13.5px] leading-[1.7] text-[color:var(--sd-muted)]">
+          La page que vous cherchez n&apos;existe pas, a été déplacée ou son
+          adresse a changé.
         </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-black text-white rounded-full font-bold grotesk transition-all hover:scale-[1.02] hover:bg-gray-800 active:scale-95"
-          >
-            Retour à l&apos;accueil
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black border border-gray-200 rounded-full font-bold grotesk transition-all hover:border-gray-400 hover:scale-[1.02] active:scale-95"
-          >
-            Nous contacter
-          </Link>
+      </FadeIn>
+
+      <FadeIn delay={0.18}>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <PillLink href="/" surface>
+            retour à l&apos;accueil
+          </PillLink>
+          <PillLink href="/get-started">nous contacter</PillLink>
         </div>
-      </div>
-    </div>
-  )
+      </FadeIn>
+    </PageShell>
+  );
 }

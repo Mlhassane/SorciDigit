@@ -1,8 +1,17 @@
-import { Metadata } from "next"
-import Link from "next/link"
-import { getPublicBlogPosts } from "@/lib/cms-server"
+import { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
-export const revalidate = 300
+import { getPublicBlogPosts } from "@/lib/cms-server";
+import {
+  FadeIn,
+  PageHeader,
+  PageShell,
+  PillLink,
+  Section,
+} from "@/components/shared/minimal";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Blog | Stratégies Digitales pour le Niger - Sorci Digit",
@@ -33,95 +42,81 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://www.sorcidigit.com/blog",
   },
-}
+};
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("fr-FR", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
 
 export default async function BlogPage() {
-  const blogPosts = await getPublicBlogPosts()
+  const blogPosts = await getPublicBlogPosts();
+
   return (
-    <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4 overflow-hidden">
-      <div className="absolute top-0 right-0 w-[40vw] h-[40vw] min-w-[500px] min-h-[500px] bg-gray-200/40 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none z-0" />
+    <PageShell>
+      <PageHeader
+        kicker="journal"
+        title="le blog."
+        intro="Stratégies, guides et conseils pratiques pour réussir en ligne au Niger et en Afrique de l'Ouest."
+      />
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <span className="inline-block text-[10px] md:text-xs font-bold tracking-[0.3em] text-gray-400 uppercase mb-6 grotesk">
-            Blog & Conseils
-          </span>
-          <h1 className="text-4xl xs:text-5xl sm:text-6xl md:text-[6rem] font-medium mb-6 text-black tracking-tight serif italic leading-[1.1] md:leading-[1]">
-            Le <span className="not-italic font-bold">Blog.</span>
-          </h1>
-          <p className="text-gray-500 text-lg md:text-2xl max-w-2xl mx-auto grotesk leading-relaxed">
-            Stratégies, guides et conseils pratiques pour réussir en ligne au Niger et en Afrique de l'Ouest.
-          </p>
-        </div>
-
-        {/* Blog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {blogPosts.map((post) => (
+      <div className="border-t border-[color:var(--sd-line)]">
+        {blogPosts.map((post, index) => (
+          <FadeIn key={post.slug} delay={index * 0.03}>
             <Link
-              key={post.slug}
               href={`/blog/${post.slug}`}
-              className="group bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_10px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-500 overflow-hidden flex flex-col"
+              className="group grid gap-3 border-b border-[color:var(--sd-line)] py-6 sm:grid-cols-[92px_1fr_auto] sm:items-start sm:gap-7 sm:py-7"
             >
-              <div className="relative h-48 overflow-hidden bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center">
-                <img
-                  src={post.coverImage}
-                  alt={post.coverAlt}
-                  className="w-20 h-20 object-contain p-2 group-hover:scale-110 transition-transform duration-500"
-                />
-                <span className="absolute top-4 left-4 px-3 py-1 bg-black text-white text-[10px] font-bold uppercase tracking-widest rounded-full grotesk">
-                  {post.category}
-                </span>
-                <span className="absolute top-4 right-4 px-3 py-1 bg-white/80 backdrop-blur text-gray-500 text-[10px] font-bold rounded-full grotesk">
-                  {post.readTime}
-                </span>
+              <div className="text-[10px] uppercase leading-[1.7] tracking-[0.16em] text-[color:var(--sd-faint)]">
+                <span className="block">{post.category}</span>
+                <span className="block">{formatDate(post.date)}</span>
               </div>
 
-              <div className="p-6 md:p-8 flex flex-col flex-1">
-                <h2 className="text-xl md:text-2xl font-bold text-black tracking-tight leading-tight mb-3 group-hover:text-blue-600 transition-colors">
+              <div className="min-w-0">
+                <h2 className="text-[15px] leading-[1.35] tracking-[-0.02em] text-[color:var(--sd-fg)] transition-colors group-hover:text-black">
                   {post.title}
                 </h2>
-                <p className="text-gray-500 text-sm grotesk leading-relaxed mb-4 flex-1">
+                <p className="mt-1.5 max-w-[62ch] text-[12.5px] leading-[1.65] text-[color:var(--sd-muted)]">
                   {post.excerpt}
                 </p>
-                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                  <span className="text-xs text-gray-400 grotesk">
-                    {new Date(post.date).toLocaleDateString("fr-FR", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
-                  <span className="text-xs font-bold text-black grotesk group-hover:translate-x-1 transition-transform">
-                    Lire →
-                  </span>
-                </div>
               </div>
-            </Link>
-          ))}
-        </div>
 
-        {/* CTA */}
-        <div className="mt-32 max-w-3xl mx-auto text-center">
-          <div className="bg-white rounded-[3rem] p-12 py-20 border border-gray-100 shadow-[0_4px_40px_rgba(0,0,0,0.03)] relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gray-100/50 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2" />
-            <h2 className="text-4xl md:text-5xl font-medium mb-6 text-black serif italic relative z-10">
-              Prêt à passer au niveau supérieur ?
-            </h2>
-            <p className="text-gray-500 mb-10 text-lg grotesk max-w-lg mx-auto relative z-10">
-              Nous transformons vos idées en projets digitaux qui convertissent. Parlons-en.
-            </p>
-            <Link
-              href="/contact"
-              className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 bg-black text-white rounded-full text-lg font-bold overflow-hidden transition-all hover:scale-[1.02] shadow-[0_10px_40px_rgba(0,0,0,0.1)] grotesk z-10"
-            >
-              <span className="relative z-10">Démarrer un projet</span>
-              <span className="relative z-10 group-hover:translate-x-1 transition-transform">→</span>
-              <div className="absolute inset-0 bg-gray-800 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 ease-out" />
+              <span className="flex items-center gap-2 text-[10.5px] tracking-tight text-[color:var(--sd-faint)] sm:pt-1">
+                {post.readTime}
+                <ArrowUpRight
+                  size={12}
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </span>
             </Link>
-          </div>
-        </div>
+          </FadeIn>
+        ))}
+
+        {blogPosts.length === 0 && (
+          <p className="py-12 text-[12.5px] tracking-tight text-[color:var(--sd-muted)]">
+            Les premiers articles arrivent très bientôt.
+          </p>
+        )}
       </div>
-    </div>
-  )
+
+      <Section label="prochaine étape" className="mt-20">
+        <FadeIn>
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="max-w-[28ch] text-[22px] leading-[1.2] tracking-[-0.03em] text-[color:var(--sd-fg)] sm:text-[26px]">
+              une idée à transformer en projet&nbsp;?
+            </h2>
+
+            <div className="flex flex-wrap gap-2">
+              <PillLink href="/get-started" surface>
+                parler à l&apos;équipe
+              </PillLink>
+              <PillLink href="/services">voir les services</PillLink>
+            </div>
+          </div>
+        </FadeIn>
+      </Section>
+    </PageShell>
+  );
 }

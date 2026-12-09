@@ -9,12 +9,17 @@ import {
   Package, Upload, Download, Image as ImageIcon,
   Sparkles, FileDown, Eye, Store, MessageSquareQuote, Images, Megaphone, Newspaper,
 } from "lucide-react"
-import { getProjects, createProject, updateProject, deleteProject, type Project } from "@/lib/services"
+import {
+  getProjects, createProject, updateProject, deleteProject,
+  getTestimonials, getGalleryItems, getActivities, getBlogPosts,
+  type Project,
+} from "@/lib/services"
 import { uploadToStorage } from "@/lib/storage"
 import TestimonialsPanel from "@/components/admin/TestimonialsPanel"
 import GalleryPanel from "@/components/admin/GalleryPanel"
 import ActivitiesPanel from "@/components/admin/ActivitiesPanel"
 import BlogPanel from "@/components/admin/BlogPanel"
+import CorbelDashboard from "@/components/admin/admin"
 
 const STORAGE_BUCKET = "projects"
 
@@ -687,46 +692,201 @@ function ProjectRow({ project, onEdit, onDelete }: { project: Project; onEdit: (
   )
 }
 
-// ─── Main Dashboard ───────────────────────────────────────────────────────────
-export default function AdminDashboard() {
-  const router = useRouter()
+// ─── SorciDigit dashboard + workspace ──────────────────────────────────────────
+type SiteStats = {
+  projects: number
+  web: number
+  mobile: number
+  testimonials: number
+  gallery: number
+  activities: number
+  blog: number
+}
+
+const EMPTY_SITE_STATS: SiteStats = { projects: 0, web: 0, mobile: 0, testimonials: 0, gallery: 0, activities: 0, blog: 0 }
+
+function useSiteStats() {
+  const [stats, setStats] = useState<SiteStats>(EMPTY_SITE_STATS)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let live = true
+    async function load() {
+      setLoading(true)
+      try {
+        const [projects, testimonials, gallery, activities, blog] = await Promise.all([
+          getProjects(), getTestimonials(), getGalleryItems(), getActivities(), getBlogPosts(),
+        ])
+        if (!live) return
+        setStats({
+          projects: projects.length,
+          web: projects.filter(p => p.type === "web").length,
+          mobile: projects.filter(p => p.type === "mobile").length,
+          testimonials: testimonials.length,
+          gallery: gallery.length,
+          activities: activities.length,
+          blog: blog.length,
+        })
+      } catch {
+        if (live) setStats(EMPTY_SITE_STATS)
+      } finally {
+        if (live) setLoading(false)
+      }
+    }
+    load()
+    return () => { live = false }
+  }, [])
+
+  return { stats, loading }
+}
+
+function SiteDashboardView() {
+  const { stats, loading } = useSiteStats()
+  const cards = [
+    { label: "Projets", value: stats.projects, meta: `${stats.web} web · ${stats.mobile} mobile`, icon: <Package className="h-4 w-4" /> },
+    { label: "Témoignages", value: stats.testimonials, meta: "Social proof", icon: <MessageSquareQuote className="h-4 w-4" /> },
+    { label: "Galerie", value: stats.gallery, meta: "Images et vidéos", icon: <Images className="h-4 w-4" /> },
+    { label: "Activités", value: stats.activities, meta: "Nouveautés et événements", icon: <Megaphone className="h-4 w-4" /> },
+    { label: "Blog", value: stats.blog, meta: "Articles publiés", icon: <Newspaper className="h-4 w-4" /> },
+  ]
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Contenu du site">
+        {cards.map(card => (
+          <div key={card.label} className="cb-pane grid min-w-0 content-start gap-1.5 rounded-[22px] px-5 py-[18px]">
+            <p className="cb-muted flex items-center gap-2 text-[12.5px] font-semibold">{card.icon}{card.label}</p>
+            <p className="text-[26px] font-semibold leading-[1.1] tracking-[-0.025em]">{loading ? "—" : card.value}</p>
+            <p className="cb-faint truncate text-[12.5px]">{card.meta}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="cb-pane rounded-[22px] p-5 sm:p-6" aria-label="Sections">
+        <h2 className="mb-4 text-[15px] font-semibold">Gestion du site</h2>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {["Projets et réalisations", "Témoignages clients", "Galerie média", "Activités", "Blog", "Réglages", "Contenu public"].map(item => (
+            <div key={item} className="rounded-[14px] bg-[var(--cb-glass-2)] px-4 py-3 text-[13px] shadow-[inset_0_0_0_1px_var(--cb-line)]">{item}</div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function SiteWorkspaceView() {
+  const { stats, loading } = useSiteStats()
+  const checklist = [
+    { label: "Au moins un projet", done: stats.projects > 0 },
+    { label: "Un projet web", done: stats.web > 0 },
+    { label: "Un projet mobile", done: stats.mobile > 0 },
+    { label: "Un témoignage", done: stats.testimonials > 0 },
+    { label: "Un média en galerie", done: stats.gallery > 0 },
+    { label: "Une activité", done: stats.activities > 0 },
+    { label: "Un article de blog", done: stats.blog > 0 },
+  ]
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <section className="cb-pane rounded-[22px] p-5 sm:p-6" aria-label="Contenu">
+        <p className="cb-muted mb-1 text-[12.5px] font-semibold">Workspace Sorci Digit</p>
+        <h2 className="mb-4 text-[22px] font-semibold tracking-[-0.025em]">Contenu du site</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["Projets", stats.projects], ["Témoignages", stats.testimonials], ["Galerie", stats.gallery],
+            ["Activités", stats.activities], ["Blog", stats.blog], ["Web / mobile", `${stats.web} / ${stats.mobile}`],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="rounded-[16px] bg-[var(--cb-surface-2)] p-4">
+              <p className="cb-muted text-xs font-semibold">{label}</p>
+              <p className="mt-1 text-xl font-semibold">{loading ? "—" : value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="cb-pane rounded-[22px] p-5 sm:p-6" aria-label="Checklist">
+        <h2 className="mb-4 text-[15px] font-semibold">Checklist publication</h2>
+        <ul className="m-0 grid list-none gap-2.5 p-0">
+          {checklist.map(item => (
+            <li key={item.label} className="flex items-center gap-3 text-[13.5px]">
+              <span className={`grid h-6 w-6 place-items-center rounded-full ${item.done ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "bg-[var(--cb-surface-2)] text-[var(--cb-faint)]"}`}>
+                {item.done ? <Check className="h-3.5 w-3.5" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+              </span>
+              <span className={item.done ? "" : "cb-muted"}>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="cb-btn mt-5 w-full"><Globe className="h-4 w-4" /> Voir le site</a>
+      </section>
+    </div>
+  )
+}
+
+function SiteSettingsView() {
+  const facts = [
+    ["Site", "https://www.sorcidigit.com"],
+    ["Email", "contact@sorcidigit.com"],
+    ["Téléphone", "+227 77042181"],
+    ["WhatsApp", "https://wa.me/22777042181"],
+    ["Instagram", "https://instagram.com/sorci_digit"],
+    ["LinkedIn", "https://www.linkedin.com/company/sorci-digit/"],
+  ]
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section className="cb-pane rounded-[22px] p-5 sm:p-6" aria-label="Site">
+        <h2 className="mb-4 text-[15px] font-semibold">Sorci Digit</h2>
+        <dl className="m-0 grid gap-3">
+          {facts.map(([label, value]) => (
+            <div key={label} className="rounded-[14px] bg-[var(--cb-surface-2)] px-4 py-3">
+              <dt className="cb-muted text-xs font-semibold">{label}</dt>
+              <dd className="m-0 mt-1 break-all text-[13px]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="cb-pane rounded-[22px] p-5 sm:p-6" aria-label="Sections">
+        <h2 className="mb-4 text-[15px] font-semibold">Raccourcis</h2>
+        <div className="grid gap-2">
+          {[
+            ["Accueil", "/"], ["Projets", "/portfolio"], ["Services", "/services"], ["Blog", "/blog"],
+            ["Contact", "/contact"], ["Démarrer un projet", "/get-started"],
+          ].map(([label, href]) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-[14px] px-4 py-3 text-[13px] transition-colors hover:bg-[var(--cb-surface-2)]">
+              {label}<span className="cb-faint">ouvrir</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+// ─── SorciDigit Projects (Corbel view) ─────────────────────────────────────────
+function ProjectsView({ onToast }: { onToast: (m: string, t?: "success" | "error") => void }) {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
-  const [dbError, setDbError] = useState(false)
   const [filter, setFilter] = useState<"all" | "web" | "mobile">("all")
   const [editingProject, setEditingProject] = useState<Partial<Project> | null | undefined>(undefined)
   const [deletingProject, setDeletingProject] = useState<Project | null>(null)
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null)
-  const [tab, setTab] = useState<"projets" | "temoignages" | "galerie" | "activites" | "blog">("projets")
-
-  async function handleLogout() {
-    await fetch("/api/admin/logout", { method: "POST" })
-    router.replace("/admin/login")
-    router.refresh()
-  }
 
   const load = useCallback(async () => {
     setLoading(true)
-    setDbError(false)
     const data = await getProjects()
-    // If fetch returned [] AND there's no connectivity (TypeError), mark db as errored
     setProjects(data)
     setLoading(false)
   }, [])
 
   useEffect(() => { load() }, [load])
 
-  function showToast(message: string, type: "success" | "error" = "success") {
-    setToast({ message, type })
-    setTimeout(() => setToast(null), 3500)
-  }
-
   async function handleDelete() {
     if (!deletingProject?.id) return
+    const name = deletingProject.name
     const ok = await deleteProject(deletingProject.id)
     setDeletingProject(null)
-    if (ok) { showToast(`«${deletingProject.name}» supprimé.`); load() }
-    else showToast("Erreur lors de la suppression.", "error")
+    if (ok) { onToast(`«${name}» supprimé.`); load() }
+    else onToast("Erreur lors de la suppression.", "error")
   }
 
   const filtered = filter === "all" ? projects : projects.filter(p => p.type === filter)
@@ -734,218 +894,121 @@ export default function AdminDashboard() {
   const mobileCount = projects.filter(p => p.type === "mobile").length
 
   return (
-    <div className="min-h-screen bg-[#fafafa] font-sans">
-
-      {/* Sidebar */}
-      <aside className="fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 flex-col z-40 hidden lg:flex">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-black rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-sm">S</span>
-            </div>
-            <div>
-              <p className="font-bold text-black text-sm">Sorci Digit</p>
-              <p className="text-gray-400 text-xs grotesk">Administration</p>
-            </div>
+    <div className="flex flex-col gap-4">
+      <section aria-label="Project figures" className="grid grid-cols-3 gap-4 max-sm:gap-2.5">
+        {[
+          { label: "Total", value: projects.length, icon: <Package className="w-5 h-5" /> },
+          { label: "Web", value: webCount, icon: <Globe className="w-5 h-5" /> },
+          { label: "Mobile", value: mobileCount, icon: <Smartphone className="w-5 h-5" /> },
+        ].map(stat => (
+          <div key={stat.label} className="cb-pane grid min-w-0 content-start gap-1.5 rounded-[22px] px-5 py-[18px] max-sm:p-4">
+            <p className="cb-muted text-[12.5px] font-semibold">{stat.label}</p>
+            <p className="text-[26px] font-semibold leading-[1.1] tracking-[-0.025em]">{loading ? "—" : stat.value}</p>
+            <span className="cb-faint [&_svg]:h-4 [&_svg]:w-4" aria-hidden="true">{stat.icon}</span>
           </div>
-        </div>
-        <nav className="p-4 flex-1">
-          {([
-            { id: "projets", label: "Projets", icon: Package },
-            { id: "temoignages", label: "Témoignages", icon: MessageSquareQuote },
-            { id: "galerie", label: "Galerie", icon: Images },
-            { id: "activites", label: "Activités", icon: Megaphone },
-            { id: "blog", label: "Blog", icon: Newspaper },
-          ] as const).map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => setTab(id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm grotesk transition-colors ${tab === id ? "bg-black text-white" : "text-gray-500 hover:text-black hover:bg-gray-50"}`}>
-              <Icon className="w-4 h-4" /> {label}
-            </button>
-          ))}
-          <button onClick={() => router.push("/")} className="w-full flex items-center gap-3 px-4 py-3 text-gray-500 hover:text-black hover:bg-gray-50 rounded-xl font-bold text-sm grotesk mt-1 transition-colors">
-            <Globe className="w-4 h-4" /> Voir le site
-          </button>
-        </nav>
-        <div className="p-4 border-t border-gray-100">
-          <button onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-xl font-bold text-sm grotesk transition-colors">
-            <LogOut className="w-4 h-4" /> Déconnexion
+        ))}
+      </section>
+
+      <section className="cb-pane overflow-hidden rounded-[22px]" aria-label="Projects">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cb-line)] px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Project type">
+            {([["all", "Tous"], ["web", "Web"], ["mobile", "Mobile"]] as const).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}
+                className={`h-8 rounded-full px-[13px] text-[12.5px] font-semibold transition-colors ${filter === id ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "cb-muted bg-[var(--cb-glass-2)] shadow-[inset_0_0_0_1px_var(--cb-line)] hover:text-[var(--cb-text)]"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => setEditingProject({})} className="cb-btn h-9 px-4 text-xs">
+            <Plus className="h-3.5 w-3.5" /> Ajouter
           </button>
         </div>
-      </aside>
 
-      {/* Mobile header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-100 z-40 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-xs">S</span>
+        {loading ? (
+          <div className="grid place-items-center py-20"><Loader2 className="h-8 w-8 animate-spin" /></div>
+        ) : filtered.length === 0 ? (
+          <div className="cb-muted grid place-items-center gap-1.5 px-4 py-14 text-center">
+            <b className="font-semibold text-[var(--cb-text)]">Aucun projet</b>
+            <span className="text-sm">Commencez par ajouter votre premier projet.</span>
           </div>
-          <span className="font-bold text-black text-sm">Admin</span>
-        </div>
-        <button onClick={handleLogout} className="text-gray-500 hover:text-red-500 transition-colors">
-          <LogOut className="w-5 h-5" />
-        </button>
-      </header>
-
-      <main className="lg:ml-64 pt-16 lg:pt-0 p-6 md:p-10">
-
-        {/* Mobile tabs */}
-        <div className="lg:hidden flex gap-2 overflow-x-auto pb-1 mb-6 pt-4 -mx-1 px-1">
-          {([
-            { id: "projets", label: "Projets", icon: Package },
-            { id: "temoignages", label: "Témoignages", icon: MessageSquareQuote },
-            { id: "galerie", label: "Galerie", icon: Images },
-            { id: "activites", label: "Activités", icon: Megaphone },
-            { id: "blog", label: "Blog", icon: Newspaper },
-          ] as const).map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => setTab(id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold grotesk whitespace-nowrap transition-all ${tab === id ? "bg-black text-white" : "bg-white text-gray-500 border border-gray-100"}`}>
-              <Icon className="w-4 h-4" /> {label}
-            </button>
-          ))}
-        </div>
-
-        {/* DB setup banner */}
-        {tab === "projets" && !loading && projects.length === 0 && (
-          <div className="mb-6 flex items-start gap-4 bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4">
-            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <p className="text-sm font-bold text-amber-800 grotesk">Base de données non configurée</p>
-              <p className="text-xs text-amber-600 grotesk mt-1">
-                Exécutez <code className="bg-amber-100 px-1 rounded">db/schema.sql</code> dans la console SQL Neon, définissez <code className="bg-amber-100 px-1 rounded">DATABASE_URL</code> et <code className="bg-amber-100 px-1 rounded">BLOB_READ_WRITE_TOKEN</code> (Vercel Blob), puis rechargez.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 pt-4">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.3em] text-gray-400 uppercase mb-1 grotesk">Tableau de bord</p>
-            <h1 className="text-3xl md:text-4xl font-medium text-black serif italic leading-tight">
-              {tab === "projets" && <>Mes <span className="not-italic font-bold">Projets.</span></>}
-              {tab === "temoignages" && <>Mes <span className="not-italic font-bold">Témoignages.</span></>}
-              {tab === "galerie" && <>Ma <span className="not-italic font-bold">Galerie.</span></>}
-              {tab === "activites" && <>Mes <span className="not-italic font-bold">Activités.</span></>}
-              {tab === "blog" && <>Mon <span className="not-italic font-bold">Blog.</span></>}
-            </h1>
-          </div>
-        </div>
-
-        {/* Stats */}
-        {tab === "projets" && (
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          {[
-            { label: "Total", value: projects.length, icon: <Package className="w-5 h-5" />, bg: "bg-white" },
-            { label: "Web", value: webCount, icon: <Globe className="w-5 h-5 text-blue-500" />, bg: "bg-blue-50" },
-            { label: "Mobile", value: mobileCount, icon: <Smartphone className="w-5 h-5 text-emerald-500" />, bg: "bg-emerald-50" },
-          ].map(s => (
-            <div key={s.label} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-              <div className={`w-10 h-10 ${s.bg} rounded-xl flex items-center justify-center mb-3 border border-gray-100`}>{s.icon}</div>
-              <p className="text-2xl font-bold text-black">{loading ? "—" : s.value}</p>
-              <p className="text-xs text-gray-400 grotesk font-medium mt-0.5">{s.label}</p>
-            </div>
-          ))}
-        </div>
-        )}
-
-        {/* Table */}
-        {tab === "projets" && (
-        <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-50 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              {(["all", "web", "mobile"] as const).map(f => (
-                <button key={f} onClick={() => setFilter(f)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold grotesk transition-all ${filter === f ? "bg-black text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}>
-                  {f === "all" ? "Tous" : f === "web" ? "Web" : "Mobile"}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="hidden sm:inline text-xs text-gray-400 grotesk">{filtered.length} projet{filtered.length > 1 ? "s" : ""}</span>
-              <button onClick={() => setEditingProject({})}
-                className="flex items-center gap-2 bg-black text-white font-bold px-4 py-2.5 rounded-full grotesk text-xs hover:bg-gray-900 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.1)]">
-                <Plus className="w-3.5 h-3.5" /> Ajouter
-              </button>
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-gray-300 mb-3" />
-              <p className="text-gray-400 grotesk text-sm">Chargement...</p>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mb-4">
-                <Package className="w-8 h-8 text-gray-300" />
-              </div>
-              <p className="text-gray-500 grotesk text-sm font-medium mb-1">Aucun projet</p>
-              <p className="text-gray-400 grotesk text-xs mb-6">Commencez par ajouter votre premier projet.</p>
-              <button onClick={() => setEditingProject({})}
-                className="flex items-center gap-2 bg-black text-white font-bold px-5 py-2.5 rounded-full grotesk text-xs">
-                <Plus className="w-3.5 h-3.5" /> Ajouter un projet
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="text-left">
-                    {["Projet", "Type", "Technologies", "Lien / APK", "Actions"].map((h, i) => (
-                      <th key={h} className={`px-${i === 0 || i === 4 ? "6" : "4"} py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest grotesk ${i === 2 ? "hidden md:table-cell" : ""} ${i === 3 ? "hidden lg:table-cell" : ""} ${i === 4 ? "text-right" : ""}`}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(project => (
-                    <ProjectRow key={project.id} project={project}
-                      onEdit={() => setEditingProject(project)}
-                      onDelete={() => setDeletingProject(project)} />
+        ) : (
+          <div className="cb-scroll overflow-x-auto">
+            <table className="w-full border-collapse text-[13.5px]">
+              <thead>
+                <tr className="cb-muted bg-[var(--cb-surface-2)] text-left text-xs">
+                  {["Projet", "Type", "Technologies", "Lien / APK", "Actions"].map((h, i) => (
+                    <th key={h} scope="col" className={`px-4 py-2.5 font-semibold ${i === 2 ? "hidden md:table-cell" : ""} ${i === 3 ? "hidden lg:table-cell" : ""} ${i === 4 ? "text-right" : ""}`}>{h}</th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(project => (
+                  <ProjectRow key={project.id} project={project}
+                    onEdit={() => setEditingProject(project)}
+                    onDelete={() => setDeletingProject(project)} />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+      </section>
 
-        {tab === "temoignages" && <TestimonialsPanel onToast={showToast} />}
-        {tab === "galerie" && <GalleryPanel onToast={showToast} />}
-        {tab === "activites" && <ActivitiesPanel onToast={showToast} />}
-        {tab === "blog" && <BlogPanel onToast={showToast} />}
-      </main>
-
-      {/* Modals */}
       <AnimatePresence>
         {editingProject !== undefined && (
           <ProjectModal
             project={!editingProject || Object.keys(editingProject).length === 0 ? null : editingProject}
             onClose={() => setEditingProject(undefined)}
-            onSave={() => { setEditingProject(undefined); showToast("Projet sauvegardé !"); load() }}
+            onSave={() => { setEditingProject(undefined); onToast("Projet sauvegardé !"); load() }}
           />
         )}
         {deletingProject && (
           <DeleteModal name={deletingProject.name} onConfirm={handleDelete} onCancel={() => setDeletingProject(null)} />
         )}
       </AnimatePresence>
+    </div>
+  )
+}
 
-      {/* Toast */}
+// ─── Main Dashboard ───────────────────────────────────────────────────────────
+export default function AdminDashboard() {
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null)
+
+  function showToast(message: string, type: "success" | "error" = "success") {
+    setToast({ message, type })
+    setTimeout(() => setToast(null), 3500)
+  }
+
+  return (
+    <>
+      <CorbelDashboard
+        storeName="Sorci Digit"
+        ownerName="Sorci Digit"
+        className="cb-sorci-admin"
+        renderView={{
+          dashboard: <SiteDashboardView />,
+          workspace: <SiteWorkspaceView />,
+          settings: <SiteSettingsView />,
+          orders: <ProjectsView onToast={showToast} />,
+          products: <TestimonialsPanel onToast={showToast} />,
+          customers: <GalleryPanel onToast={showToast} />,
+          messages: <ActivitiesPanel onToast={showToast} />,
+          analytics: <BlogPanel onToast={showToast} />,
+        }}
+      />
+
       <AnimatePresence>
         {toast && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-lg text-sm font-bold grotesk ${toast.type === "success" ? "bg-black text-white" : "bg-red-500 text-white"}`}
+            className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl px-5 py-3.5 text-sm font-bold shadow-lg ${toast.type === "success" ? "bg-black text-white" : "bg-red-500 text-white"}`}
           >
-            {toast.type === "success" ? <Check className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+            {toast.type === "success" ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
             {toast.message}
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   )
 }

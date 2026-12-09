@@ -1,60 +1,49 @@
-'use client';
+"use client";
 
-import { cn } from '@/lib/utils';
-import { AnimationPlaybackControls, motion, useAnimate } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { AnimationPlaybackControls, motion, useAnimate } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+
+const STEPS = [
+  { step: "01", title: "audit & stratégie" },
+  { step: "02", title: "création & développement" },
+  { step: "03", title: "lancement & croissance" },
+];
+
 export default function EndSlider() {
   const animation = useRef<AnimationPlaybackControls | null>(null);
   const [scope, animate] = useAnimate();
-
-  const [slowDownAnimation, setSlowDownAnimation] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => {
     animation.current = animate(
       scope.current,
-      { x: '-50%' },
-      { duration: 30, ease: 'linear', repeat: Infinity },
+      { x: "-50%" },
+      { duration: 34, ease: "linear", repeat: Infinity }
     );
-  }, []);
+  }, [animate, scope]);
 
   useEffect(() => {
     if (animation.current) {
-      if (slowDownAnimation) {
-        animation.current.speed = 0.5;
-      } else {
-        animation.current.speed = 1;
-      }
+      animation.current.speed = slow ? 0.45 : 1;
     }
-  }, [slowDownAnimation]);
+  }, [slow]);
 
   return (
-    <section className="pb-10">
-      <div className="flex overflow-x-clip p-4">
+    <section className="overflow-hidden border-y border-[color:var(--sd-line)] bg-[color:var(--sd-bg)]">
+      <div className="flex overflow-x-clip py-3">
         <motion.div
           ref={scope}
-          className="flex flex-none gap-16 pr-16 text-7xl font-medium md:text-8xl"
-          onMouseEnter={() => setSlowDownAnimation(true)}
-          onMouseLeave={() => setSlowDownAnimation(false)}
+          onMouseEnter={() => setSlow(true)}
+          onMouseLeave={() => setSlow(false)}
+          className="flex flex-none items-center gap-10 pr-10 text-[10px] uppercase tracking-[0.2em] text-[color:var(--sd-faint)]"
         >
-          {[
-            { step: "1", title: "Audit & Stratégie" },
-            { step: "2", title: "Création & Développement" },
-            { step: "3", title: "Lancement & Croissance" },
-            { step: "1", title: "Audit & Stratégie" },
-            { step: "2", title: "Création & Développement" },
-            { step: "3", title: "Lancement & Croissance" },
-          ].map((item, index) => (
-            <div
-              key={index}
-              className={cn(
-                'from-foreground/60 via-foreground to-foreground/60 dark:from-muted-foreground/55 dark:via-foreground dark:to-muted-foreground/55 grotesk flex items-center gap-4 bg-gradient-to-r bg-clip-text text-center font-semibold text-transparent whitespace-nowrap',
-              )}
-            >
-              <span className="text-4xl text-black/20 mr-2 serif italic">{item.step}.</span>
-              <span className={cn('grotesk', slowDownAnimation && 'text-primary')}>
-                {item.title}
+          {[...STEPS, ...STEPS].map((item, index) => (
+            <div key={index} className="flex items-center gap-3 whitespace-nowrap">
+              <span className="tabular-nums">{item.step}</span>
+              <span>{item.title}</span>
+              <span aria-hidden="true" className="text-[color:var(--sd-line)]">
+                ·
               </span>
-              <span className="mx-8 text-black/10">✦</span>
             </div>
           ))}
         </motion.div>

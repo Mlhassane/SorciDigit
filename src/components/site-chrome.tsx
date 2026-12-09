@@ -3,12 +3,12 @@
 import { usePathname } from 'next/navigation';
 import { Navbar } from '@/components/navbar';
 import EndSlider from '@/components/shared/comeagain';
-import Footer from '@/components/shared/footer';
 
 /** Masque la chrome publique (navbar, marquee, footer) sur les routes /admin. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
+  const isHome = pathname === '/';
 
   if (isAdmin) return <>{children}</>;
 
@@ -16,8 +16,12 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     <>
       <Navbar />
       {children}
-      <EndSlider />
-      <Footer />
+      {/* L'accueil est une vue unique plein écran : pas de footer ni de marquee. */}
+      {!isHome && (
+        <>
+          <EndSlider />
+        </>
+      )}
     </>
   );
 }

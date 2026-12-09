@@ -1,109 +1,64 @@
-
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   AnimatePresence,
   motion,
-  useMotionTemplate,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
 } from "framer-motion";
 import {
   ArrowUpRight,
-  Instagram,
-  Linkedin,
-  X,
   ChevronLeft,
   ChevronRight,
+  Mail,
+  MessageCircle,
+  Moon,
+  PenLine,
+  Sun,
+  X,
 } from "lucide-react";
+
+import { TZ_COUNTRY } from "@/lib/timezone-country";
+import GlassFolder, { type FolderFile } from "@/components/home/glasscard";
 
 /* ================================================================ */
 /* CONFIGURATION                                                     */
 /* ================================================================ */
 
-const BRAND = "Sorci Digit";
+export type GalleryImage = { src: string; alt: string };
+
+const FALLBACK_IMAGES: GalleryImage[] = [
+  { src: "/projets/ecommerce.jpg", alt: "Projet e-commerce" },
+  { src: "/projets/reservation.jpg", alt: "Projet de réservation" },
+  { src: "/projets/pro.jpg", alt: "Projet vitrine" },
+  { src: "/projets/pro2.jpg", alt: "Projet digital" },
+  { src: "/projets/pro3.jpg", alt: "Projet de marque" },
+];
 
 const TAGLINE =
-  "branding, websites, apps, software, cybersecurity and ai. everything a brand needs, done well.";
+  "Branding, Sites web, Apps, Logiciels, Cybersécurité et IA. Tout ce dont une marque a besoin, Conçu avec exigence. Réalisé avec excellence.";
 
-const SOCIALS = [
-  { label: "Instagram", href: "https://instagram.com/", Icon: Instagram },
-  { label: "LinkedIn", href: "https://linkedin.com/", Icon: Linkedin },
+const PROMPTS = [
+  "un logo qui marque les esprits...",
+  "un site qui convertit...",
+  "une app pour mes clients...",
+  "protéger mon entreprise...",
+  "automatiser avec l'ia...",
 ];
 
 const SERVICES = [
-  { label: "Branding", slug: "branding" },
-  { label: "Websites", slug: "site-web" },
-  { label: "Applications", slug: "application" },
-  { label: "Software", slug: "logiciel" },
-  { label: "Cybersecurity", slug: "cybersecurite" },
-  { label: "AI", slug: "ia" },
+  { label: "branding", slug: "branding" },
+  { label: "sites web", slug: "site-web" },
+  { label: "applications", slug: "application" },
+  { label: "logiciels", slug: "logiciel" },
+  { label: "cybersécurité", slug: "cybersecurite" },
+  { label: "ia", slug: "ia" },
 ];
 
-const PROMPTS = [
-  "A logo that makes a statement...",
-  "A website that converts...",
-  "A mobile app for my customers...",
-  "Protect my business from cyber threats...",
-  "Automate my business with AI...",
-];
-
-const PROJECTS = [
-  {
-    name: "Neural Infrastructure",
-    subtitle: "Abyssal Intelligence",
-    category: "AI & Technology",
-    year: "2026",
-    image: "/projects/project-01.jpg",
-    description:
-      "We design adaptive AI infrastructures capable of operating in complex environments.",
-    href: "/portfolio/neural-infrastructure",
-  },
-  {
-    name: "Digital Identity",
-    subtitle: "A new visual language",
-    category: "Branding & Identity",
-    year: "2026",
-    image: "/projects/project-02.jpg",
-    description:
-      "A distinctive identity built to create meaningful connections.",
-    href: "/portfolio/digital-identity",
-  },
-  {
-    name: "Beyond Commerce",
-    subtitle: "Commerce reimagined",
-    category: "Web Design & Development",
-    year: "2026",
-    image: "/projects/project-03.jpg",
-    description:
-      "A digital experience designed to transform the way people shop.",
-    href: "/portfolio/beyond-commerce",
-  },
-  {
-    name: "Connected Future",
-    subtitle: "Technology for everyone",
-    category: "Application & Software",
-    year: "2026",
-    image: "/projects/project-04.jpg",
-    description:
-      "Building intuitive products that make technology more accessible.",
-    href: "/portfolio/connected-future",
-  },
-  {
-    name: "Secure Systems",
-    subtitle: "Security by design",
-    category: "Cybersecurity",
-    year: "2026",
-    image: "/projects/project-05.jpg",
-    description:
-      "Protecting digital experiences through intelligent security.",
-    href: "/portfolio/secure-systems",
-  },
-];
+const CONTACT_EMAIL = "contact@sorcidigit.com";
+const WHATSAPP = "https://wa.me/22777042181";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -135,59 +90,55 @@ function TypePlaceholder() {
   }, [index, count, deleting]);
 
   return (
-    <span className="truncate text-left text-neutral-400">
+    <span className="truncate text-left text-[color:var(--sd-faint)]">
       {PROMPTS[index].slice(0, count)}
-      <span className="ml-px inline-block h-4 w-px translate-y-0.5 animate-pulse bg-neutral-400" />
+      <span className="ml-px inline-block h-3.5 w-px translate-y-0.5 animate-pulse bg-[color:var(--sd-faint)]" />
     </span>
   );
 }
 
 /* ================================================================ */
-/* PROJECT SHOWCASE                                                  */
+/* WORK OVERLAY                                                      */
 /* ================================================================ */
 
-function ProjectShowcase({
+function WorkOverlay({
+  images,
   onClose,
 }: {
+  images: GalleryImage[];
   onClose: () => void;
 }) {
   const reduce = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
-  const scrollToProject = (index: number) => {
+  const goTo = (index: number) => {
     const track = trackRef.current;
+    const clamped = Math.max(0, Math.min(images.length - 1, index));
     if (!track) return;
 
-    const target = track.children[index] as HTMLElement;
+    const target = track.children[clamped] as HTMLElement | undefined;
     if (!target) return;
 
     track.scrollTo({
-      left:
-        target.offsetLeft -
-        (track.clientWidth - target.clientWidth) / 2,
+      left: target.offsetLeft - (track.clientWidth - target.clientWidth) / 2,
       behavior: reduce ? "auto" : "smooth",
     });
   };
-
-  /* Detect active project */
 
   const handleScroll = () => {
     const track = trackRef.current;
     if (!track) return;
 
     const center = track.scrollLeft + track.clientWidth / 2;
-
     let closest = 0;
-    let minDistance = Infinity;
+    let min = Infinity;
 
     Array.from(track.children).forEach((child, index) => {
-      const card = child as HTMLElement;
-      const cardCenter = card.offsetLeft + card.clientWidth / 2;
-      const distance = Math.abs(center - cardCenter);
-
-      if (distance < minDistance) {
-        minDistance = distance;
+      const el = child as HTMLElement;
+      const distance = Math.abs(center - (el.offsetLeft + el.clientWidth / 2));
+      if (distance < min) {
+        min = distance;
         closest = index;
       }
     });
@@ -195,475 +146,336 @@ function ProjectShowcase({
     setActive(closest);
   };
 
-  /* Center first project */
-
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    const first = track.children[0] as HTMLElement;
-
-    if (first) {
-      track.scrollLeft =
-        first.offsetLeft -
-        (track.clientWidth - first.clientWidth) / 2;
-    }
-  }, []);
-
-  /* Keyboard navigation */
-
-  useEffect(() => {
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        scrollToProject(Math.min(active + 1, PROJECTS.length - 1));
-      }
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        scrollToProject(Math.max(active - 1, 0));
-      }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") goTo(active + 1);
+      if (event.key === "ArrowLeft") goTo(active - 1);
     };
 
-    window.addEventListener("keydown", handleKey);
+    window.addEventListener("keydown", onKey);
 
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [active]);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [active, onClose]);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.45 }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-white"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      transition={{ duration: 0.4 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Réalisations"
+      className="fixed inset-0 z-[100] flex flex-col bg-[color:var(--sd-bg)] text-[color:var(--sd-fg)]"
     >
-      {/* BACKGROUND BLUR */}
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={active}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6 }}
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: `url("${PROJECTS[active].image}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            filter: "blur(80px)",
-            opacity: 0.22,
-            transform: "scale(1.2)",
-          }}
-        />
-      </AnimatePresence>
-
-      {/* WHITE OVERLAY */}
-
-      <div className="pointer-events-none absolute inset-0 bg-white/65" />
-
       {/* HEADER */}
 
-      <div className="absolute left-0 right-0 top-0 z-50 flex items-center justify-between px-6 py-6 sm:px-12">
-        <span className="text-xs font-semibold tracking-tight text-neutral-800">
-          SORCI DIGIT®
+      <div className="flex items-center justify-between px-5 pt-6 sm:px-12 sm:pt-8">
+        <span className="text-[11px] tracking-tight text-[color:var(--sd-faint)]">
+          sorci digit® — selected work
         </span>
 
-        <span className="hidden text-[10px] uppercase tracking-[0.2em] text-neutral-400 sm:block">
-          Selected work · 2026
+        <span className="text-[11px] tabular-nums tracking-tight text-[color:var(--sd-faint)]">
+          {String(active + 1).padStart(2, "0")} /{" "}
+          {String(images.length).padStart(2, "0")}
         </span>
       </div>
 
       {/* CAROUSEL */}
 
-      <div className="relative z-10 w-full">
-
-        {/* PREVIOUS */}
-
+      <div className="relative flex flex-1 items-center">
         <button
           type="button"
-          onClick={() =>
-            scrollToProject(Math.max(0, active - 1))
-          }
+          onClick={() => goTo(active - 1)}
           disabled={active === 0}
-          aria-label="Previous project"
-          className="absolute left-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition-all hover:bg-white/80 hover:text-black disabled:opacity-30 sm:left-8 sm:h-12 sm:w-12"
+          aria-label="Image précédente"
+          className="absolute left-2 z-20 flex size-10 items-center justify-center rounded-full text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)] disabled:opacity-20 sm:left-8"
         >
-          <ChevronLeft size={23} />
+          <ChevronLeft size={22} />
         </button>
-
-        {/* HORIZONTAL TRACK */}
 
         <div
           ref={trackRef}
           onScroll={handleScroll}
-          onWheel={(event) => {
-            const track = trackRef.current;
-            if (!track) return;
-
-            if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-              track.scrollLeft += event.deltaY;
-            }
-          }}
-          className="flex w-full items-center gap-5 overflow-x-auto overscroll-x-contain px-[9%] py-12 snap-x snap-mandatory"
-          style={{
-            scrollbarWidth: "none",
-            WebkitOverflowScrolling: "touch",
-          }}
+          className="flex w-full snap-x snap-mandatory items-center gap-5 overflow-x-auto px-[8%] py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {PROJECTS.map((project, index) => {
-            const isActive = active === index;
-
-            return (
-              <motion.article
-                key={project.name}
-                animate={{
-                  scale: isActive ? 1 : 0.84,
-                  filter: isActive ? "blur(0px)" : "blur(5px)",
-                  opacity: isActive ? 1 : 0.48,
-                }}
-                transition={{
-                  duration: 0.65,
-                  ease: EASE,
-                }}
-                onClick={() => {
-                  if (!isActive) scrollToProject(index);
-                }}
-                className="relative aspect-[16/10] w-[82%] max-w-[900px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-[24px] bg-neutral-900 shadow-[0_25px_70px_rgba(0,0,0,0.14)] sm:rounded-[32px]"
-              >
-                {/* IMAGE */}
-
-                <Image
-                  src={project.image}
-                  alt={project.name}
-                  fill
-                  priority={index === 0}
-                  sizes="(max-width: 768px) 82vw, 900px"
-                  className="object-cover"
-                />
-
-                {/* DARK OVERLAY */}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25" />
-
-                {/* PROJECT TOP BAR */}
-
-                <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-6 py-6 text-white sm:px-10 sm:py-8">
-                  <span className="text-xs font-semibold tracking-tight">
-                    SORCI DIGIT®
-                  </span>
-
-                  <span className="text-[10px] uppercase tracking-[0.18em] text-white/70">
-                    {String(index + 1).padStart(2, "0")} /{" "}
-                    {String(PROJECTS.length).padStart(2, "0")}
-                  </span>
-                </div>
-
-                {/* PROJECT DETAILS */}
-
-                <div className="absolute bottom-0 left-0 right-0 z-10 p-6 text-white sm:p-10">
-                  <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-white/65">
-                    <span>{project.category}</span>
-                    <span>·</span>
-                    <span>{project.year}</span>
-                  </div>
-
-                  <div className="mt-4 flex items-end justify-between gap-4">
-                    <div className="min-w-0">
-                      <h2 className="text-2xl font-medium tracking-[-0.055em] sm:text-5xl">
-                        {project.name}
-                      </h2>
-
-                      <p className="mt-2 text-sm text-white/85 sm:text-lg">
-                        {project.subtitle}
-                      </p>
-
-                      <p className="mt-2 max-w-md text-xs text-white/65 sm:text-sm">
-                        {project.description}
-                      </p>
-                    </div>
-
-                    <Link
-                      href={project.href}
-                      onClick={onClose}
-                      aria-label={`Explore ${project.name}`}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-110 sm:h-12 sm:w-12"
-                    >
-                      <ArrowUpRight size={21} />
-                    </Link>
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+          {images.map((image, index) => (
+            <motion.figure
+              key={`${image.src}-${index}`}
+              animate={{
+                opacity: active === index ? 1 : 0.4,
+                scale: active === index ? 1 : 0.94,
+                filter: active === index ? "blur(0px)" : "blur(3px)",
+              }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className="flex w-[84%] max-w-[920px] shrink-0 snap-center flex-col items-center gap-4"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.src}
+                alt={image.alt}
+                draggable={false}
+                className="max-h-[66vh] w-auto max-w-full rounded-[18px] border border-[color:var(--sd-line)] object-contain shadow-[0_24px_80px_rgba(0,0,0,0.18)]"
+              />
+              <figcaption className="text-[11px] tracking-tight text-[color:var(--sd-faint)]">
+                {image.alt}
+              </figcaption>
+            </motion.figure>
+          ))}
         </div>
-
-        {/* NEXT */}
 
         <button
           type="button"
-          onClick={() =>
-            scrollToProject(Math.min(active + 1, PROJECTS.length - 1))
-          }
-          disabled={active === PROJECTS.length - 1}
-          aria-label="Next project"
-          className="absolute right-3 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition-all hover:bg-white/80 hover:text-black disabled:opacity-30 sm:right-8 sm:h-12 sm:w-12"
+          onClick={() => goTo(active + 1)}
+          disabled={active === images.length - 1}
+          aria-label="Image suivante"
+          className="absolute right-2 z-20 flex size-10 items-center justify-center rounded-full text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)] disabled:opacity-20 sm:right-8"
         >
-          <ChevronRight size={23} />
+          <ChevronRight size={22} />
         </button>
       </div>
 
-      {/* PAGINATION */}
+      {/* CLOSE — BOTTOM CENTER */}
 
-     
-      {/* FOOTER */}
-
-     
-
-      {/* CLOSE BUTTON — BOTTOM CENTER */}
-
-      <motion.button
-        type="button"
-        onClick={onClose}
-        aria-label="Close portfolio"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        transition={{ duration: 0.3 }}
-        className="absolute bottom-7 left-1/2 z-[60] flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 shadow-sm transition-colors hover:bg-neutral-200"
-      >
-        <X size={17} strokeWidth={2} />
-      </motion.button>
+      <div className="flex justify-center pb-7">
+        <motion.button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer les réalisations"
+          whileHover={reduce ? undefined : { scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          className="flex items-center gap-2 rounded-full border border-[color:var(--sd-line)] bg-[color:var(--sd-surface)] px-4 py-2.5 text-[12px] tracking-tight text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface-strong)] hover:text-[color:var(--sd-fg)]"
+        >
+          <X size={14} />
+          fermer
+        </motion.button>
+      </div>
     </motion.div>
   );
 }
 
 /* ================================================================ */
-/* HERO MINIMAL                                                      */
+/* MINIMAL HOME                                                      */
 /* ================================================================ */
 
-export default function HeroMinimal() {
+export default function Hero({ images }: { images?: GalleryImage[] }) {
   const reduce = useReducedMotion();
 
+  const gallery = useMemo(() => {
+    const list = (images ?? []).filter((image) => image.src);
+    const seen = new Set<string>();
+    const merged: GalleryImage[] = [];
+
+    for (const image of [...list, ...FALLBACK_IMAGES]) {
+      if (seen.has(image.src)) continue;
+      seen.add(image.src);
+      merged.push(image);
+    }
+
+    return merged;
+  }, [images]);
+
   const [open, setOpen] = useState(false);
-  const [projectsOpen, setProjectsOpen] = useState(false);
-  const [time, setTime] = useState("");
+  const [workOpen, setWorkOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [night, setNight] = useState(false);
+  const [localTime, setLocalTime] = useState("");
+  const [localPlace, setLocalPlace] = useState("");
+  const [agencyTime, setAgencyTime] = useState("");
 
-  /* CURSOR GLOW */
+  const contactRef = useRef<HTMLDivElement>(null);
 
-  const gx = useMotionValue(0);
-  const gy = useMotionValue(0);
-
-  const sgx = useSpring(gx, {
-    stiffness: 40,
-    damping: 18,
-  });
-
-  const sgy = useSpring(gy, {
-    stiffness: 40,
-    damping: 18,
-  });
-
-  const glow = useMotionTemplate`
-    radial-gradient(
-      420px circle at ${sgx}px ${sgy}px,
-      rgba(167,139,250,0.16),
-      rgba(253,164,175,0.10) 45%,
-      transparent 70%
-    )
-  `;
-
-  /* CHAT 3D */
-
-  const rotateXValue = useMotionValue(0);
-  const rotateYValue = useMotionValue(0);
-
-  const rotateX = useSpring(rotateXValue, {
-    stiffness: 45,
-    damping: 18,
-  });
-
-  const rotateY = useSpring(rotateYValue, {
-    stiffness: 45,
-    damping: 18,
-  });
-
-  /* ORB MOVEMENT */
-
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-
-  const x = useSpring(mx, {
-    stiffness: 60,
-    damping: 14,
-  });
-
-  const y = useSpring(my, {
-    stiffness: 60,
-    damping: 14,
-  });
-
-  /* LOCAL TIME */
+  /* NIGHT MODE */
 
   useEffect(() => {
-    const updateTime = () => {
-      setTime(
-        new Intl.DateTimeFormat("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Africa/Niamey",
-        }).format(new Date())
-      );
+    try {
+      setNight(localStorage.getItem("sorcidigit:night") === "1");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (night) root.classList.add("dark");
+    else root.classList.remove("dark");
+
+    return () => root.classList.remove("dark");
+  }, [night]);
+
+  const toggleNight = () => {
+    setNight((value) => {
+      const next = !value;
+      try {
+        localStorage.setItem("sorcidigit:night", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  /* VISITOR TIME + COUNTRY — heure et pays du visiteur */
+
+  useEffect(() => {
+    const AGENCY_TZ = "Africa/Niamey";
+
+    const format = (timeZone?: string) =>
+      new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(timeZone ? { timeZone } : {}),
+      }).format(new Date());
+
+    const countryName = (timeZone: string) => {
+      const code = TZ_COUNTRY[timeZone];
+
+      if (code) {
+        try {
+          const name = new Intl.DisplayNames(["fr"], { type: "region" }).of(
+            code
+          );
+          if (name) return name;
+        } catch {
+          /* ignore */
+        }
+      }
+
+      return timeZone.split("/").pop()?.replace(/_/g, " ") ?? timeZone;
     };
 
-    updateTime();
+    const update = () => {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const id = setInterval(updateTime, 20000);
+      setLocalTime(format());
+      setLocalPlace(countryName(timeZone).toLowerCase());
+      setAgencyTime(format(AGENCY_TZ));
+    };
+
+    update();
+    const id = setInterval(update, 15000);
 
     return () => clearInterval(id);
   }, []);
 
-  /* ESCAPE */
+  /* ESCAPE + OUTSIDE CLICK */
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        setProjectsOpen(false);
+        setContactOpen(false);
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!contactRef.current?.contains(event.target as Node)) {
+        setContactOpen(false);
       }
     };
 
     window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  /* CURSOR TRACKING */
-
-  useEffect(() => {
-    gx.set(window.innerWidth / 2);
-    gy.set(window.innerHeight / 2);
-
-    if (reduce) return;
-
-    const onMove = (event: PointerEvent) => {
-      gx.set(event.clientX);
-      gy.set(event.clientY);
-
-      const nx = (event.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (event.clientY / window.innerHeight - 0.5) * 2;
-
-      mx.set(nx * 14);
-      my.set(ny * 14);
-
-      rotateYValue.set(nx * 12);
-      rotateXValue.set(-ny * 8);
-    };
-
-    window.addEventListener("pointermove", onMove);
-
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [gx, gy, mx, my, rotateXValue, rotateYValue, reduce]);
-
-  /* BODY SCROLL LOCK */
-
-  useEffect(() => {
-    if (!projectsOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
+    window.addEventListener("pointerdown", onPointerDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [projectsOpen]);
+  }, []);
+
+  const themeVars = {
+    "--sd-bg": night ? "#0a0a0b" : "#ffffff",
+    "--sd-fg": night ? "rgba(255,255,255,0.82)" : "rgba(0,0,0,0.72)",
+    "--sd-muted": night ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.48)",
+    "--sd-faint": night ? "rgba(255,255,255,0.34)" : "rgba(0,0,0,0.32)",
+    "--sd-surface": night ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.045)",
+    "--sd-surface-strong": night
+      ? "rgba(255,255,255,0.12)"
+      : "rgba(0,0,0,0.075)",
+    "--sd-line": night ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.07)",
+  } as React.CSSProperties;
 
   const words = TAGLINE.split(" ");
 
   return (
-    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-white text-neutral-900">
+    <section
+      style={themeVars}
+      className="relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden overscroll-none bg-[color:var(--sd-bg)] px-5 pb-40 pt-24 text-[color:var(--sd-fg)] transition-colors duration-500 selection:bg-black/10 md:pb-[30vh]"
+    >
+      {/* SOFT AMBIENCE */}
 
-      {/* CURSOR GLOW */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.55]"
+        style={{
+          background:
+            "radial-gradient(60% 45% at 50% 42%, rgba(120,140,255,0.10), transparent 70%), radial-gradient(40% 30% at 70% 70%, rgba(255,150,180,0.08), transparent 70%)",
+        }}
+      />
 
-      {!reduce && (
-        <motion.div
-          aria-hidden="true"
-          style={{ background: glow }}
-          className="pointer-events-none absolute inset-0 z-0"
-        />
-      )}
-
-      {/* CHAT 3D */}
+      {/* MASCOT — PEEKING FROM THE BOTTOM */}
 
       <motion.div
-        className="pointer-events-none absolute bottom-[-8%] left-1/2 z-[1] -translate-x-1/2 select-none"
-        style={{ perspective: 1200 }}
+        aria-hidden="true"
+        initial={reduce ? false : { opacity: 0, y: 70 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.1, ease: EASE, delay: 0.15 }}
+        className="pointer-events-none absolute bottom-0 left-1/2 z-0 w-[min(82vw,560px)] -translate-x-1/2 select-none"
       >
         <motion.div
-          style={{
-            rotateX,
-            rotateY,
-            transformStyle: "preserve-3d",
-          }}
+          animate={reduce ? undefined : { y: [0, -7, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           className="relative"
         >
+          <div
+            className="absolute inset-x-8 bottom-2 h-48 rounded-full blur-3xl"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(165,185,255,0.42), rgba(255,190,215,0.22), transparent)",
+            }}
+          />
           <Image
             src="/cat.png"
             alt=""
-            width={900}
-            height={700}
+            width={1675}
+            height={939}
             priority
-            className="h-auto w-[min(95vw,780px)] object-contain drop-shadow-2xl"
+            draggable={false}
+            className="relative w-full object-contain drop-shadow-[0_26px_55px_rgba(25,25,55,0.16)]"
           />
         </motion.div>
       </motion.div>
 
-      {/* CENTER CONTENT */}
+      {/* CENTER */}
 
-      <div className="relative z-10 flex max-w-md flex-col items-center px-6 text-center">
-
+      <div className="relative z-10 flex max-w-[340px] flex-col items-center text-center">
         <motion.h1
-          initial={{
-            opacity: 0,
-            filter: "blur(8px)",
-            y: 8,
-          }}
-          animate={{
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-          }}
-          transition={{
-            duration: 0.9,
-            ease: EASE,
-            delay: 0.3,
-          }}
-          className="text-[22px] font-medium tracking-[-0.05em] text-neutral-800"
+          initial={reduce ? false : { opacity: 0, y: 6, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
+          className="text-[16px] leading-normal tracking-[-0.02em] text-[color:var(--sd-fg)]"
         >
-          {BRAND}
+          Sorci Digit
         </motion.h1>
 
-        <p className="mt-2 text-[17px] leading-[1.35] tracking-[-0.045em] text-neutral-400">
+        <p className="mt-2 text-[13.5px] leading-[1.4] tracking-[-0.01em] text-[color:var(--sd-muted)]">
           {words.map((word, index) => (
             <motion.span
-              key={index}
-              initial={{
-                opacity: 0,
-                filter: "blur(6px)",
-              }}
-              animate={{
-                opacity: 1,
-                filter: "blur(0px)",
-              }}
+              key={`${word}-${index}`}
+              initial={
+                reduce ? false : { opacity: 0, filter: "blur(5px)" }
+              }
+              animate={{ opacity: 1, filter: "blur(0px)" }}
               transition={{
-                duration: 0.6,
-                delay: 0.55 + index * 0.045,
+                duration: 0.55,
+                delay: 0.45 + index * 0.035,
               }}
               className="inline-block whitespace-pre"
             >
@@ -674,96 +486,140 @@ export default function HeroMinimal() {
 
         {/* ORB / ASSISTANT */}
 
-        <div className="mt-8 flex h-44 w-[min(92vw,26rem)] flex-col items-center">
+        <div className="mt-7 flex min-h-[188px] w-[min(92vw,26rem)] flex-col items-center justify-start">
           <AnimatePresence mode="wait" initial={false}>
             {!open ? (
               <motion.div
                 key="orb"
-                initial={{ opacity: 0, scale: 0 }}
+                initial={reduce ? false : { opacity: 0, scale: 0.4 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.4 }}
-                transition={{ duration: 0.9, ease: EASE }}
+                exit={{ opacity: 0, scale: 0.3 }}
+                transition={{ duration: 0.7, ease: EASE }}
                 className="flex flex-col items-center"
               >
-                <motion.div style={{ x, y }}>
-                  <motion.button
-                    type="button"
-                    onClick={() => setOpen(true)}
-                    aria-label="Talk to Sorci Digit"
+                <motion.button
+                  type="button"
+                  onClick={() => setOpen(true)}
+                  aria-label="Parler à Sorci Digit"
+                  whileHover={reduce ? undefined : { scale: 1.15 }}
+                  whileTap={{ scale: 0.92 }}
+                  className="group relative flex size-12 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black/30"
+                >
+                  {/* HALO */}
+
+                  <motion.span
+                    aria-hidden="true"
                     animate={
-                      reduce ? undefined : { scale: [1, 1.1, 1] }
+                      reduce
+                        ? undefined
+                        : {
+                            scale: [1, 1.22, 1],
+                            opacity: [0.5, 0.85, 0.5],
+                          }
                     }
                     transition={{
                       duration: 4.5,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
-                    whileHover={{ scale: 1.25 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="relative block h-14 w-14 cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                    className="absolute size-9 rounded-full blur-[8px]"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(150,170,255,0.6), rgba(255,170,210,0.4) 55%, transparent 76%)",
+                    }}
+                  />
+
+                  {/* FLUID CORE */}
+
+                  <span
+                    aria-hidden="true"
+                    className="absolute size-[30px] overflow-hidden rounded-full"
+                    style={{ filter: "blur(0.6px) saturate(1.25)" }}
                   >
                     <motion.span
-                      aria-hidden="true"
                       animate={reduce ? undefined : { rotate: 360 }}
                       transition={{
-                        duration: 14,
+                        duration: 18,
                         repeat: Infinity,
                         ease: "linear",
                       }}
-                      className="absolute inset-0 rounded-full blur-[5px]"
+                      className="absolute -inset-2"
                       style={{
                         background:
-                          "conic-gradient(from 0deg, #a78bfa, #f0abfc, #fda4af, #93c5fd, #a78bfa)",
+                          "conic-gradient(from 0deg, #8fb4ff, #c9a7ff, #ffb1c9, #a5ecff, #8fb4ff)",
                       }}
                     />
 
-                    <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_28%,rgba(255,255,255,0.95),transparent_55%)] blur-[3px]" />
-                  </motion.button>
-                </motion.div>
+                    <motion.span
+                      animate={reduce ? undefined : { rotate: -360 }}
+                      transition={{
+                        duration: 26,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="absolute -inset-2 opacity-80 mix-blend-soft-light"
+                      style={{
+                        background:
+                          "conic-gradient(from 120deg, transparent, #ffffff, transparent 40%, #ffd6e7 55%, transparent 70%)",
+                      }}
+                    />
+
+                    <span
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.96), rgba(255,255,255,0) 56%)",
+                      }}
+                    />
+
+                    <span
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        boxShadow: "inset 0 -2px 6px rgba(90,80,180,0.28)",
+                      }}
+                    />
+                  </span>
+                </motion.button>
 
                 <motion.span
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 3.2, duration: 1 }}
-                  className="mt-5 text-xs tracking-tight text-neutral-400"
+                  transition={{ delay: 2.6, duration: 1 }}
+                  className="mt-5 text-[11px] tracking-tight text-[color:var(--sd-faint)]"
                 >
-                  Touch the orb, tell us what you have in mind
+                  touchez l'orb, dites-nous ce que vous avez en tête
                 </motion.span>
               </motion.div>
             ) : (
               <motion.div
                 key="panel"
-                initial={{
-                  opacity: 0,
-                  scale: 0.5,
-                  borderRadius: 999,
-                }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.55 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6 }}
-                transition={{ duration: 0.45, ease: EASE }}
+                transition={{ duration: 0.4, ease: EASE }}
                 className="w-full origin-top"
               >
-                <div className="flex items-center gap-3 rounded-full bg-white px-4 py-3 shadow-[0_2px_24px_rgba(0,0,0,0.08)] ring-1 ring-black/5">
+                <div className="flex items-center gap-3 rounded-full border border-[color:var(--sd-line)] bg-[color:var(--sd-bg)] px-4 py-3 shadow-[0_2px_28px_rgba(0,0,0,0.08)]">
                   <span
                     aria-hidden="true"
-                    className="h-6 w-6 shrink-0 rounded-full blur-[1px]"
+                    className="size-5 shrink-0 rounded-full blur-[1px]"
                     style={{
                       background:
-                        "conic-gradient(from 0deg, #a78bfa, #f0abfc, #fda4af, #93c5fd, #a78bfa)",
+                        "conic-gradient(from 0deg, #a9c2ff, #e2c8ff, #ffc4d5, #b6ecff, #a9c2ff)",
                     }}
                   />
 
-                  <div className="min-w-0 flex-1 text-[15px] tracking-tight">
+                  <div className="min-w-0 flex-1 text-[14px] tracking-tight">
                     <TypePlaceholder />
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    aria-label="Close assistant"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-black"
+                    aria-label="Fermer l'assistant"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-[color:var(--sd-faint)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)]"
                   >
-                    <X size={16} />
+                    <X size={15} />
                   </button>
                 </div>
 
@@ -771,21 +627,22 @@ export default function HeroMinimal() {
                   {SERVICES.map((service, index) => (
                     <motion.li
                       key={service.slug}
-                      initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                      initial={
+                        reduce ? false : { opacity: 0, y: 8, scale: 0.94 }
+                      }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{
-                        duration: 0.4,
+                        duration: 0.35,
                         ease: EASE,
-                        delay: 0.15 + index * 0.06,
+                        delay: 0.1 + index * 0.05,
                       }}
                     >
                       <Link
                         href={`/get-started?service=${service.slug}`}
-                        className="group inline-flex items-center gap-1 rounded-full bg-neutral-100 px-3.5 py-2 text-sm tracking-tight text-neutral-700 transition-colors duration-300 hover:bg-black hover:text-white"
+                        className="group inline-flex items-center gap-1 rounded-full bg-[color:var(--sd-surface)] px-3.5 py-2 text-[13px] tracking-tight text-[color:var(--sd-fg)] transition-colors duration-300 hover:bg-black hover:text-white"
                       >
                         {service.label}
-
-                        <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                        <ArrowUpRight className="size-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
                       </Link>
                     </motion.li>
                   ))}
@@ -796,83 +653,169 @@ export default function HeroMinimal() {
         </div>
       </div>
 
-      {/* FLOATING PROJECT BUTTON */}
-
-      <motion.button
-        type="button"
-        onClick={() => setProjectsOpen(true)}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 1.5 }}
-        aria-label="Explore selected projects"
-        className="group absolute bottom-8 left-8 z-20 sm:bottom-12 sm:left-20"
-      >
-        <div className="relative h-[76px] w-[112px] transition-transform duration-500 group-hover:scale-110">
-          <div className="absolute inset-1 rotate-[-12deg] rounded-[15px] bg-neutral-800 shadow-lg" />
-
-          <div className="absolute inset-0 rotate-[9deg] rounded-[15px] border border-white bg-gradient-to-br from-sky-300 via-indigo-200 to-cyan-100 shadow-lg" />
-
-          <div className="absolute inset-1 rounded-[14px] border border-white/80 bg-gradient-to-br from-cyan-300 via-sky-200 to-indigo-300 p-2 shadow-xl">
-            <div className="h-full w-full rounded-[8px] bg-white/90 p-2 backdrop-blur-sm">
-              <div className="mb-2 flex gap-1">
-                <span className="h-1 w-1 rounded-full bg-rose-400" />
-                <span className="h-1 w-1 rounded-full bg-amber-400" />
-                <span className="h-1 w-1 rounded-full bg-emerald-400" />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="h-1 w-3/4 rounded bg-neutral-300" />
-                <div className="h-1 w-1/2 rounded bg-neutral-200" />
-                <div className="h-1 w-2/3 rounded bg-neutral-200" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </motion.button>
-
-      {/* CONTACT */}
+      {/* WORK — BOTTOM LEFT */}
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={reduce ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE, delay: 1.6 }}
-        className="absolute bottom-8 right-6 z-20 sm:bottom-12 sm:right-16"
+        transition={{ duration: 0.8, ease: EASE, delay: 1.1 }}
+        className="absolute bottom-6 left-4 z-20 sm:bottom-[34px] sm:left-[49px]"
       >
-        <Link
-          href="/contact"
-          className="inline-block rounded-full bg-neutral-100 px-5 py-3 text-[15px] tracking-tight text-neutral-800 transition-colors duration-300 hover:bg-black hover:text-white"
+        <GlassFolder
+          label="Réalisations"
+          art="dusk"
+          tone={night ? "dark" : "light"}
+          width={80}
+          files={gallery.slice(0, 8).map<FolderFile>((image) => ({
+            name: image.alt,
+            image: image.src,
+          }))}
+          action="none"
+          appear={!reduce}
+          onFileSelect={() => setWorkOpen(true)}
+        />
+      </motion.div>
+
+      {/* CONTACT — BOTTOM RIGHT */}
+
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: EASE, delay: 1.2 }}
+        className="absolute bottom-5 right-4 z-30 sm:bottom-9 sm:right-[50px]"
+        ref={contactRef}
+      >
+        <motion.div
+          animate={{
+            width: contactOpen ? 200 : 69,
+            height: contactOpen ? 176 : 29,
+          }}
+          transition={
+            reduce
+              ? { duration: 0.15 }
+              : { type: "spring", stiffness: 360, damping: 30, mass: 0.9 }
+          }
+          style={{ transformOrigin: "100% 100%" }}
+          className={`relative overflow-hidden rounded-[15px] border transition-colors duration-300 ${
+            contactOpen
+              ? "border-[color:var(--sd-line)] bg-[color:var(--sd-bg)] shadow-[0_18px_50px_rgba(0,0,0,0.18)]"
+              : "border-transparent bg-[color:var(--sd-surface)] hover:bg-[color:var(--sd-surface-strong)]"
+          }`}
         >
-          Contact
-        </Link>
+          <AnimatePresence mode="wait" initial={false}>
+            {contactOpen ? (
+              <motion.div
+                key="menu"
+                initial={{ opacity: 0, filter: "blur(6px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  filter: "blur(4px)",
+                  transition: { duration: 0.12 },
+                }}
+                transition={{ duration: 0.22, delay: 0.08 }}
+                className="absolute inset-0 p-1.5"
+                role="menu"
+                aria-label="Contact"
+              >
+                <Link
+                  href="/get-started"
+                  role="menuitem"
+                  onClick={() => setContactOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] tracking-tight text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)]"
+                >
+                  <PenLine size={15} />
+                  écrire
+                </Link>
+
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  role="menuitem"
+                  onClick={() => setContactOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] tracking-tight text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)]"
+                >
+                  <Mail size={15} />
+                  mail
+                </a>
+
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  role="menuitem"
+                  onClick={() => setContactOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] tracking-tight text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)]"
+                >
+                  <MessageCircle size={15} />
+                  whatsapp
+                </a>
+
+                <div className="my-1 h-px bg-[color:var(--sd-line)]" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    toggleNight();
+                    setContactOpen(false);
+                  }}
+                  aria-pressed={night}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-[13px] tracking-tight text-[color:var(--sd-muted)] transition-colors hover:bg-[color:var(--sd-surface)] hover:text-[color:var(--sd-fg)]"
+                >
+                  {night ? <Sun size={15} /> : <Moon size={15} />}
+                  {night ? "mode jour" : "mode nuit"}
+                </button>
+              </motion.div>
+            ) : (
+              <motion.button
+                key="pill"
+                type="button"
+                onClick={() => setContactOpen(true)}
+                aria-haspopup="menu"
+                aria-expanded={false}
+                aria-label="Contact"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                className="absolute inset-0 flex items-center justify-center text-[11px] font-medium tracking-[-0.04em] text-[color:var(--sd-fg)]"
+              >
+                contact
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </motion.div>
       </motion.div>
 
-      {/* AVAILABILITY */}
+      {/* AVAILABILITY — BOTTOM CENTER */}
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 2 }}
-        className="absolute bottom-10 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 text-xs tracking-tight text-neutral-400 md:flex"
+        transition={{ duration: 1, delay: 1.6 }}
+        className="absolute left-1/2 top-8 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-[color:var(--sd-surface)] px-3 py-1.5 text-[11px] tracking-tight text-[color:var(--sd-muted)] backdrop-blur-sm md:flex"
+        title="Votre heure et votre pays"
       >
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        <span className="relative flex size-2">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
         </span>
-
-        available · zinder, niger
-        {time && ` · ${time}`}
+        Disponible{localPlace ? ` · ${localPlace}` : ""}
+        {localTime ? ` · ${localTime}` : ""}
+        {agencyTime && agencyTime !== localTime
+          ? ` · niamey ${agencyTime}`
+          : ""}
       </motion.div>
 
-      {/* PROJECT SHOWCASE */}
+      {/* WORK OVERLAY */}
 
       <AnimatePresence>
-        {projectsOpen && (
-          <ProjectShowcase
-            onClose={() => setProjectsOpen(false)}
+        {workOpen && (
+          <WorkOverlay
+            images={gallery}
+            onClose={() => setWorkOpen(false)}
           />
         )}
       </AnimatePresence>
-
     </section>
   );
 }

@@ -162,6 +162,16 @@
   --sidebar-ring: oklch(0.708 0 0);
   --brand: hsl(210 100% 50%);
   --brand-foreground: hsl(213 100% 60%);
+
+  /* Minimal page tokens (same language as the home hero) */
+  --sd-bg: #ffffff;
+  --sd-fg: rgba(0, 0, 0, 0.72);
+  --sd-muted: rgba(0, 0, 0, 0.48);
+  --sd-faint: rgba(0, 0, 0, 0.32);
+  --sd-surface: rgba(0, 0, 0, 0.045);
+  --sd-surface-strong: rgba(0, 0, 0, 0.075);
+  --sd-line: rgba(0, 0, 0, 0.07);
+  --sd-ink: #101012;
 }
 
 .dark {

@@ -1,133 +1,535 @@
-"use client"
 
-import { motion, Variants } from "framer-motion"
-import Link from "next/link"
-import React from "react"
-import { ArrowRight, Code2, Users, Target, Rocket } from "lucide-react"
+"use client";
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i = 1) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.7, ease: "easeOut" as const },
-  }),
-}
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from "lucide-react";
 
-const staggerContainer: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
+/* ================================================================ */
+/* CONTENT                                                           */
+/* ================================================================ */
+
+const SLIDES = [
+  {
+    kicker: "01 — OUR STORY",
+    quote: "We believe technology should make things possible.",
+    author: "Our philosophy",
+    side: "A different perspective.",
+    description:
+      "Sorci Digit was born from a simple observation: great businesses deserve digital experiences that reflect their true potential.",
   },
+  {
+    kicker: "02 — OUR VISION",
+    quote: "The future belongs to those who build it.",
+    author: "Our vision",
+    side: "Think beyond limits.",
+    description:
+      "We imagine a world where ambitious ideas meet exceptional design, intelligent technology and meaningful execution.",
+  },
+  {
+    kicker: "03 — OUR APPROACH",
+    quote: "Less noise. More intention. Better outcomes.",
+    author: "Our approach",
+    side: "Built with purpose.",
+    description:
+      "Every detail has a reason to exist. We combine strategy, design and engineering to create digital products that matter.",
+  },
+  {
+    kicker: "04 — OUR MISSION",
+    quote: "We don't just build digital. We build what comes next.",
+    author: "Our mission",
+    side: "Made for what's next.",
+    description:
+      "From branding to AI, we help ambitious businesses turn complex challenges into opportunities for growth.",
+  },
+];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* ================================================================ */
+/* PARTICLE PORTRAIT                                                  */
+/* ================================================================ */
+
+function ParticlePortrait() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const SIZE = 420;
+    const offscreen = document.createElement("canvas");
+
+    offscreen.width = SIZE;
+    offscreen.height = SIZE;
+
+    const source = offscreen.getContext("2d");
+    if (!source) return;
+
+    /* DRAW ABSTRACT HUMAN PORTRAIT */
+
+    source.clearRect(0, 0, SIZE, SIZE);
+
+    // Neck
+    source.fillStyle = "#000";
+    source.fillRect(175, 290, 75, 85);
+
+    // Shoulders
+    source.beginPath();
+    source.ellipse(210, 395, 145, 65, 0, Math.PI, Math.PI * 2);
+    source.fill();
+
+    // Face silhouette
+    source.beginPath();
+    source.moveTo(115, 130);
+    source.bezierCurveTo(112, 65, 160, 30, 210, 30);
+    source.bezierCurveTo(275, 30, 310, 85, 305, 160);
+    source.bezierCurveTo(305, 245, 270, 315, 210, 325);
+    source.bezierCurveTo(150, 315, 115, 245, 115, 130);
+    source.fill();
+
+    // Hair silhouette
+    source.beginPath();
+    source.moveTo(112, 145);
+    source.bezierCurveTo(95, 65, 150, 10, 220, 18);
+    source.bezierCurveTo(300, 20, 330, 90, 305, 155);
+    source.bezierCurveTo(285, 110, 270, 95, 245, 75);
+    source.bezierCurveTo(205, 110, 155, 125, 112, 145);
+    source.fill();
+
+    // Eyes and eyebrows (negative space)
+    source.fillStyle = "#fff";
+
+    source.beginPath();
+    source.ellipse(166, 175, 20, 5, 0, 0, Math.PI * 2);
+    source.ellipse(253, 175, 20, 5, 0, 0, Math.PI * 2);
+    source.fill();
+
+    // Nose
+    source.strokeStyle = "#fff";
+    source.lineWidth = 3;
+    source.beginPath();
+    source.moveTo(210, 180);
+    source.lineTo(200, 235);
+    source.lineTo(216, 240);
+    source.stroke();
+
+    // Mouth
+    source.beginPath();
+    source.ellipse(210, 267, 24, 5, 0, 0, Math.PI);
+    source.stroke();
+
+    // Face light areas
+    source.globalAlpha = 0.4;
+    source.fillStyle = "#fff";
+
+    source.beginPath();
+    source.ellipse(155, 220, 15, 25, -0.2, 0, Math.PI * 2);
+    source.ellipse(265, 220, 15, 25, 0.2, 0, Math.PI * 2);
+    source.fill();
+
+    source.globalAlpha = 1;
+
+    /* SAMPLE PARTICLES */
+
+    const pixels = source.getImageData(0, 0, SIZE, SIZE).data;
+
+    const particles: {
+      x: number;
+      y: number;
+      size: number;
+      alpha: number;
+      phase: number;
+    }[] = [];
+
+    const step = 3;
+
+    for (let y = 0; y < SIZE; y += step) {
+      for (let x = 0; x < SIZE; x += step) {
+        const index = (y * SIZE + x) * 4;
+        const alpha = pixels[index + 3];
+
+        if (alpha > 100) {
+          // Slightly irregular particle distribution
+          if (Math.random() > 0.16) {
+            particles.push({
+              x: x + (Math.random() - 0.5) * 2,
+              y: y + (Math.random() - 0.5) * 2,
+              size: Math.random() * 1.15 + 0.25,
+              alpha: Math.random() * 0.55 + 0.18,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+      }
+    }
+
+    /* CANVAS SIZE */
+
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let animationId = 0;
+
+    const pointer = {
+      x: -1000,
+      y: -1000,
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      width = rect.width;
+      height = rect.height;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+    };
+
+    const onPointerLeave = () => {
+      pointer.x = -1000;
+      pointer.y = -1000;
+    };
+
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+
+    /* ANIMATION LOOP */
+
+    const draw = () => {
+      frame += 0.012;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const scale = Math.min(width, height) / SIZE;
+      const offsetX = (width - SIZE * scale) / 2;
+      const offsetY = (height - SIZE * scale) / 2;
+
+      for (const particle of particles) {
+        const baseX = offsetX + particle.x * scale;
+        const baseY = offsetY + particle.y * scale;
+
+        let x = baseX;
+        let y = baseY;
+
+        if (!reduce) {
+          // Organic floating movement
+          x += Math.sin(frame + particle.phase) * 1.2;
+          y += Math.cos(frame * 0.8 + particle.phase) * 1.4;
+
+          // Mouse interaction
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 65 && distance > 0) {
+            const force = (65 - distance) / 65;
+
+            x += (dx / distance) * force * 12;
+            y += (dy / distance) * force * 12;
+          }
+        }
+
+        ctx.beginPath();
+
+        ctx.arc(
+          x,
+          y,
+          Math.max(0.35, particle.size * scale),
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fillStyle = `rgba(0,0,0,${particle.alpha})`;
+        ctx.fill();
+      }
+
+      if (!reduce) {
+        animationId = requestAnimationFrame(draw);
+      }
+    };
+
+    draw();
+
+    return () => {
+      cancelAnimationFrame(animationId);
+      observer.disconnect();
+
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [reduce]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-label="Abstract particle portrait"
+      role="img"
+      className="h-full w-full"
+    />
+  );
 }
+
+/* ================================================================ */
+/* MAIN PAGE                                                         */
+/* ================================================================ */
 
 export default function AboutPage() {
-  return (
-    <div className="min-h-screen bg-[#fafafa] text-black pt-32 pb-24 px-4 overflow-hidden font-sans">
-      {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[40vw] h-[40vw] min-w-[500px] min-h-[500px] bg-gray-200/40 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 pointer-events-none z-0"></div>
+  const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState(1);
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        
-        {/* Header */}
+  const reduce = useReducedMotion();
+
+  const current = SLIDES[active];
+
+  const changeSlide = useCallback(
+    (next: number) => {
+      if (next < 0 || next >= SLIDES.length) return;
+
+      setDirection(next > active ? 1 : -1);
+      setActive(next);
+    },
+    [active]
+  );
+
+  /* KEYBOARD NAVIGATION */
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") {
+        changeSlide(Math.min(active + 1, SLIDES.length - 1));
+      }
+
+      if (event.key === "ArrowLeft") {
+        changeSlide(Math.max(active - 1, 0));
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [active, changeSlide]);
+
+  return (
+    <main className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-white text-neutral-900 selection:bg-neutral-900 selection:text-white">
+
+      {/* ================================================== */}
+      {/* SIDE PREVIEWS                                      */}
+      {/* ================================================== */}
+
+      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-between px-8 sm:px-16">
+
+        {/* PREVIOUS PREVIEW */}
+
+        <AnimatePresence mode="wait">
+          {active > 0 && (
+            <motion.div
+              key={`left-${active}`}
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 0.13, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.6 }}
+              className="hidden max-w-[190px] text-sm leading-relaxed text-neutral-500 blur-[9px] md:block"
+            >
+              {SLIDES[active - 1].quote}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* NEXT PREVIEW */}
+
+        <AnimatePresence mode="wait">
+          {active < SLIDES.length - 1 && (
+            <motion.div
+              key={`right-${active}`}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 0.13, x: 0 }}
+              exit={{ opacity: 0, x: 30 }}
+              transition={{ duration: 0.6 }}
+              className="hidden max-w-[190px] text-sm leading-relaxed text-neutral-500 blur-[9px] md:block"
+            >
+              {SLIDES[active + 1].quote}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* ================================================== */}
+      {/* NAVIGATION ARROWS                                  */}
+      {/* ================================================== */}
+
+      <button
+        type="button"
+        onClick={() => changeSlide(active - 1)}
+        disabled={active === 0}
+        aria-label="Previous section"
+        className="absolute left-4 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-all hover:bg-neutral-100 hover:text-black disabled:opacity-30 sm:left-8"
+      >
+        <ChevronLeft size={21} strokeWidth={1.5} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => changeSlide(active + 1)}
+        disabled={active === SLIDES.length - 1}
+        aria-label="Next section"
+        className="absolute right-4 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-all hover:bg-neutral-100 hover:text-black disabled:opacity-30 sm:right-8"
+      >
+        <ChevronRight size={21} strokeWidth={1.5} />
+      </button>
+
+      {/* ================================================== */}
+      {/* MAIN EXPERIENCE                                    */}
+      {/* ================================================== */}
+
+      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center px-8 pt-12">
+
+        {/* PARTICLE PORTRAIT */}
+
         <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-          className="text-center md:text-left mb-20"
+          initial={{ opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: EASE }}
+          className="relative h-[280px] w-[280px] sm:h-[390px] sm:w-[390px]"
         >
-          <motion.span
-            variants={fadeUp} custom={0}
-            className="inline-block text-[10px] md:text-xs font-bold tracking-[0.3em] text-gray-400 uppercase mb-6 grotesk"
-          >
-            Notre Histoire
-          </motion.span>
-          <motion.h1
-            className="text-5xl md:text-[5.5rem] font-medium mb-6 text-black tracking-tight serif italic leading-[1]"
-            variants={fadeUp}
-            custom={1}
-          >
-            Les <span className="not-italic block md:inline font-bold">Sorciers du digital.</span>
-          </motion.h1>
-          <motion.p
-            className="text-gray-500 text-lg md:text-2xl max-w-3xl grotesk leading-relaxed"
-            variants={fadeUp}
-            custom={2}
-          >
-            Nous sommes une agence digitale basée en Afrique de l'Ouest. Nous faisons apparaître des résultats là où les autres ne voient que des problèmes.
-          </motion.p>
+          <ParticlePortrait />
         </motion.div>
 
-        {/* Content Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24 mb-24">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.7 }}
-            className="space-y-6 text-gray-600 text-lg leading-relaxed grotesk"
-          >
-            <p>
-              Sorci Digit est née d'un constat simple : la plupart des entreprises africaines ont d'excellents produits ou services, mais elles peinent à les valoriser dans un environnement numérique saturé et complexe.
-            </p>
-            <p>
-              Notre mission est de combler ce fossé. Nous ne créons pas de simples "sites e-commerce" ou des "applications web". Nous construisons des machines à convertir, pensées pour l'utilisateur final et optimisées pour générer de la rentabilité.
-            </p>
-            <p className="font-bold text-black border-l-4 border-black pl-5 mt-8 italic">
-              "L'élégance technologique au service de votre croissance."
-            </p>
-          </motion.div>
+        {/* QUOTE */}
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.7 }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-6"
-          >
-            {[
-              { icon: <Target className="w-6 h-6" />, title: "Approche ROIste", desc: "Chaque action que nous menons est pensée pour votre rentabilité." },
-              { icon: <Code2 className="w-6 h-6" />, title: "Excellence Tech", desc: "Nous utilisons Next.js, React et les meilleures stacks du marché." },
-              { icon: <Users className="w-6 h-6" />, title: "Humain & Local", desc: "Une compréhension profonde des réalités du marché ouest-africain." },
-              { icon: <Rocket className="w-6 h-6" />, title: "Accompagnement", desc: "Nous ne livrons pas qu'un code, nous formons vos équipes." },
-            ].map((feature, i) => (
-              <div key={i} className="bg-white p-6 rounded-3xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
-                <div className="bg-[#fafafa] w-12 h-12 flex items-center justify-center rounded-2xl mb-4 border border-gray-100 text-black">
-                  {feature.icon}
-                </div>
-                <h3 className="font-bold text-black mb-2 grotesk">{feature.title}</h3>
-                <p className="text-sm text-gray-500 grotesk">{feature.desc}</p>
-              </div>
-            ))}
-          </motion.div>
+        <div className="relative mt-8 min-h-[145px] w-full max-w-xl text-center sm:mt-10">
+
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={active}
+              custom={direction}
+              initial={
+                reduce
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      y: direction * 16,
+                      filter: "blur(8px)",
+                    }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+              }}
+              exit={{
+                opacity: 0,
+                y: direction * -12,
+                filter: "blur(6px)",
+              }}
+              transition={{
+                duration: 0.65,
+                ease: EASE,
+              }}
+              className="absolute inset-x-0 top-0 flex flex-col items-center"
+            >
+              <span className="mb-5 text-[9px] uppercase tracking-[0.28em] text-neutral-400">
+                {current.kicker}
+              </span>
+
+              <h1 className="max-w-lg text-[19px] font-normal leading-[1.5] tracking-[-0.045em] text-neutral-800 sm:text-[22px]">
+                {current.quote}
+              </h1>
+
+              <p className="mt-4 text-xs tracking-tight text-neutral-400">
+                {current.author}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="bg-black text-white rounded-[3rem] p-12 md:p-20 text-center relative overflow-hidden"
-        >
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-gray-800 rounded-full blur-[100px] opacity-50"></div>
-          
-          <h2 className="text-3xl md:text-5xl font-medium mb-6 serif italic relative z-10">Prêt à lancer votre projet ?</h2>
-          <p className="text-gray-400 text-lg grotesk max-w-2xl mx-auto mb-10 relative z-10">
-            Parlons de vos objectifs. Nous analysons vos besoins et vous proposons une solution digitale sur mesure, sans engagement.
-          </p>
-          
-          <Link href="/contact" className="inline-block relative z-10">
-            <button className="group relative inline-flex items-center justify-center gap-3 px-10 py-4 bg-white text-black rounded-full text-lg font-bold overflow-hidden transition-all shadow-[0_4px_20px_rgba(255,255,255,0.1)] hover:shadow-[0_10px_40px_rgba(255,255,255,0.2)]">
-              <span className="relative z-10">Discuter de votre projet</span>
-              <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </Link>
-        </motion.div>
+        {/* DESCRIPTION */}
+
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={`description-${active}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.45 }}
+            className="mt-2 max-w-sm text-center text-[11px] leading-[1.8] text-neutral-400 sm:text-xs"
+          >
+            {current.description}
+          </motion.p>
+        </AnimatePresence>
 
       </div>
-    </div>
-  )
+
+      {/* ================================================== */}
+      {/* PAGINATION                                         */}
+      {/* ================================================== */}
+
+      <div className="absolute bottom-[92px] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2.5">
+        {SLIDES.map((slide, index) => (
+          <button
+            key={slide.kicker}
+            type="button"
+            onClick={() => changeSlide(index)}
+            aria-label={`Go to section ${index + 1}`}
+            aria-current={active === index ? "step" : undefined}
+            className={`rounded-full transition-all duration-500 ${
+              active === index
+                ? "h-1.5 w-5 bg-neutral-700"
+                : "h-1.5 w-1.5 bg-neutral-300 hover:bg-neutral-500"
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* ================================================== */}
+      {/* BOTTOM CLOSE BUTTON                                */}
+      {/* ================================================== */}
+
+      <Link
+        href="/"
+        aria-label="Return to homepage"
+        className="absolute bottom-7 left-1/2 z-40 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 transition-all hover:rotate-90 hover:bg-neutral-200"
+      >
+        <X size={16} strokeWidth={2} />
+      </Link>
+
+      {/* ================================================== */}
+      {/* SECTION COUNTER                                    */}
+      {/* ================================================== */}
+
+      <span className="absolute bottom-9 right-8 hidden text-[9px] tracking-[0.2em] text-neutral-300 sm:block">
+        {String(active + 1).padStart(2, "0")} /{" "}
+        {String(SLIDES.length).padStart(2, "0")}
+      </span>
+
+    </main>
+  );
 }
